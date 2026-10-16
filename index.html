@@ -163,7 +163,7 @@ th:first-child,td:first-child{text-align:left;white-space:nowrap}
 .bs i{display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--b);margin-right:4px;vertical-align:1px}
 .blk.dragging{opacity:.4}
 .bt{display:flex;justify-content:space-between;gap:4px;font-size:13px;line-height:1.2}
-.bt b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt b{font-weight:600;min-width:0;overflow-wrap:anywhere}
 .bt em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
 .bs{display:block;font-size:11px;color:var(--ink-dim);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
 .bs.flag{color:var(--warn)}
@@ -177,6 +177,11 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .mgrid button{border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink);border-radius:9px;font:600 14px var(--body);min-height:42px;padding:4px;cursor:pointer}
 .mgrid button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink);border-radius:999px;font:600 13px var(--body);padding:6px 11px;cursor:pointer;min-height:34px}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tinput{width:100%;height:40px;border:1px solid var(--line-2);border-radius:9px;background:var(--panel);color:var(--ink);font:600 15px var(--body);padding:0 12px}
+.rirseg button{font-variant-numeric:tabular-nums}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .preview{margin:12px 0 4px;padding:10px 12px;background:var(--accent-soft);border-radius:10px;font-size:14px}
 .preview b{font-size:18px}
@@ -244,8 +249,8 @@ details.how p{margin:8px 0}
           </div>
           <div class="weektot" id="weektot"></div>
           <ul class="alerts" id="alerts"></ul>
-          <p class="hint desk-only">Click a day to pick its week. Click <b>+</b> to add a muscle, click an entry to change it. Drag an entry to another day to move it; hold <b>⌥ Option</b> while dropping to copy it.</p>
-          <p class="hint mob-only">Tap <b>+ Add</b> on a day to put a muscle on it. Tap an entry to change it, move it to another date or delete it.</p>
+          <p class="hint desk-only">Click a day to pick its week. Click <b>+</b> to add an exercise, click an entry to change its exercise, sets, reps or RIR. Drag an entry to another day to move it; hold <b>⌥ Option</b> while dropping to copy it.</p>
+          <p class="hint mob-only">Tap <b>+ Add</b> on a day to add an exercise. Tap an entry to change its exercise, sets, reps or RIR, move it or delete it.</p>
           <div class="cal mob-only" id="mweek"></div>
           <div class="toolbar">
             <button class="btn primary" id="repeat" type="button">Repeat week…</button>
@@ -332,6 +337,9 @@ details.how p{margin:8px 0}
     </div>
     <div class="lbl">Muscle</div>
     <div class="mgrid" id="edM"></div>
+    <div class="lbl">Exercise</div>
+    <input class="tinput" id="edEx" type="text" maxlength="40" placeholder="Pick one below or type your own" autocomplete="off">
+    <div class="chips" id="edExChips"></div>
     <div class="two">
       <div>
         <div class="lbl">Sets</div>
@@ -350,8 +358,8 @@ details.how p{margin:8px 0}
         </div>
       </div>
     </div>
-    <div class="lbl">Effort</div>
-    <div class="seg" id="edBand"></div>
+    <div class="lbl">Effort · reps in reserve (RIR)</div>
+    <div class="seg rirseg" id="edBand"></div>
     <p class="preview" id="edPrev"></p>
     <div class="edbtns">
       <button type="button" class="btn danger" id="edDel">Delete</button>
@@ -399,6 +407,20 @@ const TEMPLATES = [
     [["Quads",6],["Hams",6],["Glutes",5],["Calves",5],["Abs",5]]]},
   {id:"ul4", name:"Upper / Lower 4×", days:[0,1,3,4], plan:[UPPER, LOWER, UPPER, LOWER]}
 ];
+const EX = {
+  "Chest":["Bench press","Incline DB press","Machine chest press","Cable fly","Dips"],
+  "Back":["Pull-up","Barbell row","Lat pulldown","Seated cable row","Chest-supported row"],
+  "Front Delt":["Overhead press","DB shoulder press","Front raise"],
+  "Side Delt":["Lateral raise","Cable lateral raise","Machine lateral raise"],
+  "Rear Delt":["Reverse pec deck","Face pull","Rear delt fly"],
+  "Biceps":["Barbell curl","Incline DB curl","Hammer curl","Cable curl"],
+  "Triceps":["Cable pushdown","Overhead extension","Skull crusher","Close-grip bench"],
+  "Quads":["Back squat","Leg press","Hack squat","Bulgarian split squat","Leg extension"],
+  "Hams":["Romanian deadlift","Lying leg curl","Seated leg curl","Good morning"],
+  "Glutes":["Hip thrust","Glute bridge","Cable kickback"],
+  "Calves":["Standing calf raise","Seated calf raise"],
+  "Abs":["Cable crunch","Hanging leg raise","Ab wheel"]
+};
 const SMALL = ["Side Delt","Rear Delt","Biceps","Triceps","Calves","Abs"];
 
 // Dates are local "YYYY-MM-DD" keys. Never toISOString(): it shifts to UTC.
@@ -439,7 +461,18 @@ function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) 
 
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const band = id => BANDS.find(b => b.id === id);
+// Exact RIR picks for the editor; the calculator keeps the three ranges above.
+const EFFORTS = [
+  BANDS[0],
+  {id:"r1", label:"RIR 1", rirs:[1], color:"--s1"},
+  {id:"r2", label:"RIR 2", rirs:[2], color:"--s1"},
+  {id:"r3", label:"RIR 3", rirs:[3], color:"--s2"},
+  {id:"r4", label:"RIR 4", rirs:[4], color:"--s2"},
+  BANDS[1], BANDS[2]
+];
+const band = id => EFFORTS.find(b => b.id === id) || BANDS[1];
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const entryName = e => e.ex ? esc(e.ex) : e.m;
 const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
 const isDesk = matchMedia("(min-width:1000px)");
 
@@ -688,8 +721,8 @@ function renderWeek(){
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "entry";
-        btn.setAttribute("aria-label", `Edit ${e.m} on ${longDate(ds)}`);
-        btn.innerHTML = `<span class="ename">${e.m}<small>${e.sets}×${e.reps} · ${band(e.band).label}${sameMuscleNear(ds, e.m) ? ` · <span class="flag">day in a row</span>` : ""}</small></span><span class="eer">${fmt(r1(entryER(e)))}<small>ER</small></span>`;
+        btn.setAttribute("aria-label", `Edit ${entryName(e)} on ${longDate(ds)}`);
+        btn.innerHTML = `<span class="ename">${entryName(e)}<small>${e.ex ? e.m + " · " : ""}${e.sets}×${e.reps} · ${band(e.band).label}${sameMuscleNear(ds, e.m) ? ` · <span class="flag">day in a row</span>` : ""}</small></span><span class="eer">${fmt(r1(entryER(e)))}<small>ER</small></span>`;
         btn.onclick = () => openEditor(ds, i);
         el.appendChild(btn);
       });
@@ -771,7 +804,7 @@ function renderGrid(){
     cer.title = l.length ? `${sets} sets · ≈${minutes(sets)}` : "";
     cell.querySelector(".clist").innerHTML = l.map((e, i) => {
       const flag = sameMuscleNear(ds, e.m);
-      return `<button type="button" class="blk" draggable="true" data-i="${i}" style="--b:var(${band(e.band).color})" aria-label="Edit ${e.m} on ${longDate(ds)}"><span class="bt"><b>${e.m}</b><em>${fmt(r1(entryER(e)))}</em></span><span class="bs"><i></i>${e.sets}×${e.reps} · ${band(e.band).label}</span>${flag ? `<span class="bs flag">day in a row</span>` : ""}</button>`;
+      return `<button type="button" class="blk" draggable="true" data-i="${i}" style="--b:var(${band(e.band).color})" title="${entryName(e)} · ${e.m} · ${e.sets}×${e.reps} · ${band(e.band).label}" aria-label="Edit ${entryName(e)} on ${longDate(ds)}"><span class="bt"><b>${entryName(e)}</b><em>${fmt(r1(entryER(e)))}</em></span>${e.ex ? `<span class="bs">${e.m}</span>` : ""}<span class="bs"><i></i>${e.sets}×${e.reps} · ${band(e.band).label}</span>${flag ? `<span class="bs flag">day in a row</span>` : ""}</button>`;
     }).join("");
   });
 }
@@ -852,7 +885,7 @@ grid.addEventListener("drop", ev => {
   const e = copy ? Object.assign({}, src, {id:uid()}) : takeEntry(from.ds, from.i);
   putEntry(to, e);
   save(); renderWeek(); renderGrid();
-  toast(`${e.m} ${copy ? "copied" : "moved"} to ${longDate(to)}`);
+  toast(`${e.ex || e.m} ${copy ? "copied" : "moved"} to ${longDate(to)}`);
 });
 
 // Editor
@@ -860,10 +893,10 @@ let E = null;
 function openEditor(ds, i){
   if (i === null){
     const used = dayList(ds).map(e => e.m);
-    E = {ds, i:null, from:null, m:MUSCLES.find(m => !used.includes(m)) || MUSCLES[0], sets:3, reps:S.calc.reps, band:"r13"};
+    E = {ds, i:null, from:null, m:MUSCLES.find(m => !used.includes(m)) || MUSCLES[0], ex:"", sets:3, reps:S.calc.reps, band:"r13"};
   } else {
     const e = dayList(ds)[i];
-    E = {ds, i, from:ds, m:e.m, sets:e.sets, reps:e.reps, band:e.band};
+    E = {ds, i, from:ds, m:e.m, ex:e.ex || "", sets:e.sets, reps:e.reps, band:e.band};
   }
   $("edDel").style.visibility = i === null ? "hidden" : "visible";
   $("edSave").textContent = i === null ? "Add" : "Save";
@@ -880,15 +913,26 @@ function renderEditor(){
     const b = document.createElement("button");
     b.type = "button"; b.textContent = m;
     b.setAttribute("aria-pressed", String(m === E.m));
-    b.onclick = () => { E.m = m; renderEditor(); };
+    b.onclick = () => { if (E.m !== m && (!E.ex || EX[E.m].includes(E.ex))) E.ex = ""; E.m = m; renderEditor(); };
     mg.appendChild(b);
   });
-  segment($("edBand"), BANDS.map(b => ({label:b.label, value:b.id})), E.band, v => { E.band = v; renderEditor(); });
+  if (document.activeElement !== $("edEx")) $("edEx").value = E.ex;
+  const chips = $("edExChips");
+  chips.innerHTML = "";
+  EX[E.m].forEach(x => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = x;
+    b.setAttribute("aria-pressed", String(x === E.ex));
+    b.onclick = () => { E.ex = E.ex === x ? "" : x; renderEditor(); };
+    chips.appendChild(b);
+  });
+  segment($("edBand"), EFFORTS.map(b => ({label:b.label.replace("RIR ", ""), value:b.id})), E.band, v => { E.band = v; renderEditor(); });
   if (document.activeElement !== $("edSets")) $("edSets").value = E.sets;
   if (document.activeElement !== $("edReps")) $("edReps").value = E.reps;
   const per = erPerSet(band(E.band), E.reps);
   $("edPrev").innerHTML = `${E.sets} sets × ${fmt(r1(per))} ER per set = <b>${fmt(r1(E.sets*per))} effective reps</b>`;
 }
+$("edEx").oninput = () => { E.ex = $("edEx").value.trim(); $("edExChips").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.textContent === E.ex))); };
 $("edDate").onchange = () => { if (/^\d{4}-\d\d-\d\d$/.test($("edDate").value)){ E.ds = $("edDate").value; renderEditor(); } };
 function edStepper(wrap, input, key, lo, hi){
   wrap.querySelectorAll("button").forEach(b => b.onclick = () => { E[key] = Math.max(lo, Math.min(hi, E[key] + +b.dataset.d)); renderEditor(); });
@@ -901,15 +945,17 @@ $("edCancel").onclick = () => $("ed").close();
 $("ed").addEventListener("click", ev => { if (ev.target === $("ed")) $("ed").close(); });
 $("edSave").onclick = () => {
   const entry = {id: E.i === null ? uid() : dayList(E.from)[E.i].id, m:E.m, sets:E.sets, reps:E.reps, band:E.band};
+  if (E.ex) entry.ex = E.ex;
   if (E.i !== null) takeEntry(E.from, E.i);
   putEntry(E.ds, entry);
   if (!$("c-" + E.ds)) buildGrid();
   $("ed").close(); save(); renderWeek(); renderGrid();
-  toast(E.i === null ? `${E.m} added to ${longDate(E.ds)}` : (E.ds !== E.from ? `${E.m} moved to ${longDate(E.ds)}` : "Saved"));
+  const nm = E.ex || E.m;
+  toast(E.i === null ? `${nm} added to ${longDate(E.ds)}` : (E.ds !== E.from ? `${nm} moved to ${longDate(E.ds)}` : "Saved"));
 };
 $("edDel").onclick = () => {
   takeEntry(E.from, E.i);
-  $("ed").close(); save(); renderWeek(); renderGrid(); toast(`${E.m} removed`);
+  $("ed").close(); save(); renderWeek(); renderGrid(); toast(`${E.ex || E.m} removed`);
 };
 
 function planText(){
@@ -919,7 +965,7 @@ function planText(){
     if (!l.length) return;
     const sets = l.reduce((a,e) => a + e.sets, 0), er = l.reduce((a,e) => a + entryER(e), 0);
     lines.push(`${longDate(ds)} (${sets} sets, ${fmt(r1(er))} ER)`);
-    l.forEach(e => lines.push(`  ${e.m}: ${e.sets}×${e.reps} @ ${band(e.band).label} = ${fmt(r1(entryER(e)))} ER`));
+    l.forEach(e => lines.push(`  ${e.m}${e.ex ? " – " + e.ex : ""}: ${e.sets}×${e.reps} @ ${band(e.band).label} = ${fmt(r1(entryER(e)))} ER`));
     lines.push("");
   });
   const all = weekDates(S.sel).flatMap(dayList);
@@ -1008,7 +1054,11 @@ $("tpls").addEventListener("click", ev => {
   const dates = weekDates(S.sel);
   if (dates.some(ds => dayList(ds).length) && !confirm(`Replace the week of ${weekLabel(S.sel)} with ${t.name}?`)) return;
   dates.forEach(ds => delete S.plan[ds]);
-  t.days.forEach((d, k) => t.plan[k].forEach(([m, sets]) => putEntry(dates[d], {id:uid(), m, sets, reps:SMALL.includes(m) ? 12 : 8, band:"r13"})));
+  const seen = {};
+  t.days.forEach((d, k) => t.plan[k].forEach(([m, sets]) => {
+    const n = seen[m] = (seen[m] || 0) + 1;
+    putEntry(dates[d], {id:uid(), m, ex:EX[m][(n - 1) % EX[m].length], sets, reps:SMALL.includes(m) ? 12 : 8, band:"r13"});
+  }));
   save(); renderWeek(); renderGrid();
   toast(`${t.name} added · Repeat week… to carry it forward`);
 });
