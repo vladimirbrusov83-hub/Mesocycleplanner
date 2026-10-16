@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Program Planner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,28 +20,6 @@
   --display:"Barlow Condensed","Arial Narrow",sans-serif;
   --body:"Barlow",system-ui,sans-serif;
   color-scheme:light;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --ink:#f2efe9;--ink-dim:#a39e94;--ink-faint:#6b665d;
-    --bg:#0b0b0c;--panel:#141416;--panel-2:#1d1d20;--panel-3:#26262a;
-    --line:#2b2b30;--line-2:#3a3a41;
-    --accent:#ff6a1f;--accent-soft:#3a1a08;
-    --good:#4ade80;--warn:#fbbf24;--bad:#f87171;
-    --zone:rgba(74,222,128,.09);--zone-line:rgba(74,222,128,.45);
-    --s0:#ff6a1f;--s1:#ff9a5e;--s2:#ffcfae;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --ink:#f2efe9;--ink-dim:#a39e94;--ink-faint:#6b665d;
-  --bg:#0b0b0c;--panel:#141416;--panel-2:#1d1d20;--panel-3:#26262a;
-  --line:#2b2b30;--line-2:#3a3a41;
-  --accent:#ff6a1f;--accent-soft:#3a1a08;
-  --good:#4ade80;--warn:#fbbf24;--bad:#f87171;
-  --zone:rgba(74,222,128,.09);--zone-line:rgba(74,222,128,.45);
-  --s0:#ff6a1f;--s1:#ff9a5e;--s2:#ffcfae;
-  color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -998,7 +977,6 @@ $("reset").onclick = () => {
 
 let rt;
 addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (S.tab === "calc") renderCalc(); updateMonthLabel(); }, 120); });
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderCalc);
 isDesk.addEventListener("change", () => requestAnimationFrame(() => { scrollToDs(addDays(S.sel, -7), false); updateMonthLabel(); }));
 
 if (needSeed){ const keep = S.sel; S.sel = THIS_MON; seedWeek(); S.sel = keep; }
