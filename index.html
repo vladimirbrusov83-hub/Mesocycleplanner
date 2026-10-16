@@ -832,10 +832,13 @@ grid.addEventListener("dragover", ev => {
 grid.addEventListener("drop", ev => {
   const cell = ev.target.closest(".cell"); if (!cell || !drag) return;
   ev.preventDefault();
+  // renderGrid() below removes the dragged block, so dragend may never fire: clean up here.
+  const from = drag; drag = null;
+  grid.querySelectorAll(".drop,.dragging").forEach(x => x.classList.remove("drop","dragging"));
   const to = cell.dataset.ds, copy = ev.altKey;
-  if (to === drag.ds && !copy) return;
-  const src = dayList(drag.ds)[drag.i]; if (!src) return;
-  const e = copy ? Object.assign({}, src, {id:uid()}) : takeEntry(drag.ds, drag.i);
+  if (to === from.ds && !copy) return;
+  const src = dayList(from.ds)[from.i]; if (!src) return;
+  const e = copy ? Object.assign({}, src, {id:uid()}) : takeEntry(from.ds, from.i);
   putEntry(to, e);
   save(); renderWeek(); renderGrid();
   toast(`${e.m} ${copy ? "copied" : "moved"} to ${longDate(to)}`);
