@@ -45,7 +45,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
-.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 64px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 64px}
 header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
 h1{font-family:var(--display);font-weight:800;font-size:34px;letter-spacing:.5px;text-transform:uppercase;margin:0;line-height:1}
 h1 span{color:var(--accent)}
@@ -75,43 +75,59 @@ th:first-child,td:first-child{text-align:left;white-space:nowrap}
 .long{color:var(--ink-dim)}
 .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:0}
 .note{font-size:13px;color:var(--ink-dim);margin:10px 0 0}
-.days7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.days7 button{border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink);border-radius:9px;font:700 14px var(--body);padding:9px 0;cursor:pointer;min-height:40px}
-.days7 button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-.mlist{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}
-.mrow{display:grid;grid-template-columns:120px 1fr 1fr 1fr 64px;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
-.mrow.off{opacity:.5}
-.mrow.off .seg,.mrow.off select{pointer-events:none}
-.mname{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;user-select:none}
-.mname input{width:20px;height:20px;accent-color:var(--accent);margin:0}
-.mrow .seg button{font-size:14px;padding:6px 2px;min-height:34px}
-.mrow select{width:100%;height:36px;border:1px solid var(--line-2);border-radius:9px;background:var(--panel-2);color:var(--ink);font:600 14px var(--body);padding:0 6px}
-.mcalc{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-.mcalc small{display:block;font-weight:500;font-size:11px;color:var(--ink-dim)}
-.mhead{display:grid;grid-template-columns:120px 1fr 1fr 1fr 64px;gap:8px;padding:0 10px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-dim)}
-.mhead span:last-child{text-align:right}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
 .btn{border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink);border-radius:10px;font:600 14px var(--body);padding:9px 14px;cursor:pointer;min-height:40px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.week{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:12px}
-.day{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.btn.danger{color:var(--bad)}
+.weektot{display:flex;flex-wrap:wrap;gap:8px 22px;padding:12px 14px;background:var(--panel-2);border-radius:11px;margin-top:4px}
+.weektot div{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-dim)}
+.weektot b{display:block;font-family:var(--display);font-size:26px;font-weight:800;color:var(--ink);letter-spacing:.3px;line-height:1.1}
+.weektot .er b{color:var(--accent)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:12px}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .day.rest{background:transparent;border-style:dashed}
-.dhead{display:flex;justify-content:space-between;align-items:baseline}
-.dname{font-family:var(--display);font-weight:800;font-size:20px;text-transform:uppercase}
-.dsum{font-size:12px;color:var(--ink-dim);font-variant-numeric:tabular-nums}
-.loadbar{height:6px;border-radius:3px;background:var(--panel-3);overflow:hidden;margin-bottom:4px}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.dname{font-family:var(--display);font-weight:800;font-size:20px;text-transform:uppercase;line-height:1}
+.rest .dname{color:var(--ink-faint)}
+.der{font-family:var(--display);font-weight:800;font-size:22px;color:var(--accent);line-height:1;white-space:nowrap}
+.der small{font-size:12px;font-weight:700;margin-left:2px;letter-spacing:.4px}
+.dsum{font-size:12px;color:var(--ink-dim);font-variant-numeric:tabular-nums;margin-top:-2px}
+.loadbar{height:5px;border-radius:3px;background:var(--panel-3);overflow:hidden;margin-bottom:2px}
 .loadbar i{display:block;height:100%;background:var(--accent);border-radius:3px}
-.slot{display:grid;grid-template-columns:28px 1fr auto 28px;gap:6px;align-items:center;background:var(--panel-2);border-radius:9px;padding:5px 4px}
-.slot .mv{width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--ink-dim);font:700 15px var(--body);cursor:pointer}
-.slot .mv:hover{background:var(--panel-3);color:var(--ink)}
-.slot .mv:disabled{opacity:.25;cursor:default;background:transparent}
-.sname{font-weight:600;font-size:14px;line-height:1.2}
-.sname small{display:block;font-weight:500;font-size:11px;color:var(--ink-dim)}
-.sname .flag{color:var(--warn)}
-.ssets{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;text-align:left;border:1px solid transparent;background:var(--panel-2);border-radius:9px;padding:7px 8px;cursor:pointer;color:var(--ink);font:inherit;min-height:46px}
+.entry:hover{border-color:var(--line-2)}
+.entry:focus-visible,.add:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ename{font-weight:600;font-size:14px;line-height:1.2;min-width:0;overflow-wrap:anywhere}
+.ename small{display:block;font-weight:500;font-size:11.5px;color:var(--ink-dim);font-variant-numeric:tabular-nums}
+.ename .flag{color:var(--warn);font-weight:600}
+.eer{font-weight:700;font-size:16px;text-align:right;line-height:1;font-variant-numeric:tabular-nums}
+.eer small{display:block;font-size:10px;font-weight:600;color:var(--ink-dim);margin-top:2px}
+.add{border:1px dashed var(--line-2);background:transparent;color:var(--ink-dim);border-radius:9px;min-height:40px;font:600 14px var(--body);cursor:pointer;margin-top:auto}
+.add:hover{border-color:var(--accent);color:var(--accent)}
+.matrix th,.matrix td{text-align:center;padding:6px 3px}
+.matrix th:first-child,.matrix td:first-child{text-align:left;padding-left:6px}
+.matrix th:last-child,.matrix td:last-child{text-align:right;padding-right:6px}
+.matrix td.c{font-weight:600;border-left:2px solid var(--panel)}
+.matrix td.c.z{color:var(--ink-faint);font-weight:400}
+.matrix .mcell{font-weight:600}
+.matrix .mcell small{display:block;font-weight:500;font-size:11.5px;color:var(--ink-dim)}
+.matrix tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--line-2)}
 .empty{font-size:13px;color:var(--ink-faint);padding:6px 2px}
 .status{font-size:12px;font-weight:600;white-space:nowrap}
 .status.in{color:var(--good)}.status.low,.status.above{color:var(--warn)}.status.below{color:var(--bad)}
+dialog{border:0;padding:0;background:transparent;width:calc(100% - 24px);max-width:520px;max-height:calc(100dvh - 24px);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 16px;display:flex;flex-direction:column;gap:6px}
+.sheet h3{font-family:var(--display);font-weight:800;font-size:24px;text-transform:uppercase;margin:0 0 6px;letter-spacing:.4px}
+.sheet .lbl{margin:8px 0 4px}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mgrid button{border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink);border-radius:9px;font:600 14px var(--body);min-height:42px;padding:4px;cursor:pointer}
+.mgrid button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.preview{margin:12px 0 4px;padding:10px 12px;background:var(--accent-soft);border-radius:10px;font-size:14px}
+.preview b{font-size:18px}
+.edbtns{display:flex;gap:8px;margin-top:10px}
+.edbtns .sp{flex:1}
 .alerts{margin:10px 0 0;padding:0;list-style:none;font-size:13px}
 .alerts li{padding:6px 10px;border-radius:8px;background:var(--accent-soft);margin-bottom:6px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;transition:transform .2s;z-index:10}
@@ -119,18 +135,26 @@ th:first-child,td:first-child{text-align:left;white-space:nowrap}
 details.how{font-size:14px;color:var(--ink-dim)}
 details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
 details.how p{margin:8px 0}
+@media (max-width:1000px){
+  .cal{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+}
 @media (max-width:760px){
   .controls{grid-template-columns:1fr}
-  .mhead{display:none}
-  .mrow{grid-template-columns:1fr 1fr;grid-template-areas:"n c" "f f" "b t";row-gap:10px}
-  .mrow .mname{grid-area:n}.mrow .mcalc{grid-area:c}
-  .mrow .f{grid-area:f}.mrow .b{grid-area:b}.mrow .t{grid-area:t}
-  .mrow .f::before,.mrow .b::before,.mrow .t::before{content:attr(data-l);display:block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-dim);margin-bottom:3px}
-  .week{grid-template-columns:1fr}
   .long,.hide-s{display:none}
   table{font-size:13px}
   th,td{padding:7px 4px}
   h1{font-size:28px}
+}
+@media (max-width:600px){
+  .cal{grid-template-columns:1fr}
+  .day.rest{flex-direction:row;align-items:center;justify-content:space-between;padding:8px 10px}
+  .day.rest .add{margin:0;min-width:96px}
+  .matrix th,.matrix td{padding:6px 1px;font-size:12.5px}
+  .matrix td.c{border-left-width:1px}
+  .weektot b{font-size:22px}
+  .mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  dialog{width:100%;max-width:100%;margin:auto 0 0;max-height:92dvh}
+  .sheet{border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 }
 </style>
 </head>
@@ -180,25 +204,21 @@ details.how p{margin:8px 0}
 
   <section class="card">
     <h2><span class="step">2</span>Build the week</h2>
-    <p class="sub">Choose your training days and the muscles you want to hit. Sets come from the same rule as step 1. Muscles are spread across the days so no day is overloaded and the same muscle gets rest between sessions.</p>
-    <div class="lbl">Training days</div>
-    <div class="days7" id="days7"></div>
-    <div class="lbl" style="margin-top:14px">Reps per set (shared with step 1): <b id="pReps"></b></div>
-    <div class="mhead"><span>Muscle</span><span>Sessions / wk</span><span>Effort</span><span>ER / session</span><span>Sets</span></div>
-    <div class="mlist" id="mlist"></div>
+    <p class="sub">Tap <b>+ Add</b> on a day to put a muscle on it with sets, reps and effort. Tap any entry to change it, move it to another day or delete it. Every entry shows its effective reps (ER) and each day adds them up.</p>
+    <div class="weektot" id="weektot"></div>
+    <ul class="alerts" id="alerts"></ul>
+    <div class="cal" id="cal"></div>
     <div class="toolbar">
-      <button class="btn primary" id="balance" type="button">Re-balance days</button>
       <button class="btn" id="copy" type="button">Copy plan as text</button>
+      <button class="btn" id="clear" type="button">Clear week</button>
       <button class="btn" id="reset" type="button">Reset</button>
     </div>
-    <ul class="alerts" id="alerts"></ul>
-    <div class="week" id="week"></div>
   </section>
 
   <section class="card">
-    <h2><span class="step">3</span>Weekly check</h2>
-    <p class="sub">Each muscle's hard sets for the week against the 10–16 productive range, and the effective reps they add up to.</p>
-    <div class="tbl"><table id="sumTable"></table></div>
+    <h2><span class="step">3</span>Week at a glance</h2>
+    <p class="sub">Effective reps for each muscle on each day. Hard sets per week are checked against the 10–16 productive range.</p>
+    <div class="tbl"><table class="matrix" id="matrix"></table></div>
   </section>
 
   <section class="card">
@@ -207,11 +227,49 @@ details.how p{margin:8px 0}
       <p>Only the last reps of a hard set count as effective. A set scores the smaller of its reps and 5 − RIR: a set to failure (RIR 0) gives 5, RIR 2 gives 3, RIR 4 gives 1. This is the same rule Effective Log uses when you log a set.</p>
       <p>Effort ranges are averaged. RIR 1–3 scores 4, 3 and 2, so 3 per set. RIR 3–4 scores 2 and 1, so 1.5 per set. Sets per session are rounded up so you reach the target.</p>
       <p>The ranges used: 20–40 effective reps per muscle per session, at most 10 hard sets per muscle per session, 10–16 hard sets per muscle per week.</p>
+      <p>Every entry in the week uses the same rule as step 1: sets × effective reps per set at the chosen reps and effort. The time estimate is about 3 minutes per hard set.</p>
       <p>No exercises yet on purpose. This is the skeleton: which muscles, which days, how many sets and how hard. Pick lifts to fill it afterwards.</p>
     </details>
   </section>
 </div>
 <div class="toast" id="toast"></div>
+
+<dialog id="ed" aria-labelledby="edTitle">
+  <form method="dialog" class="sheet" id="edForm">
+    <h3 id="edTitle">Add</h3>
+    <div class="lbl">Day</div>
+    <div class="seg" id="edDay"></div>
+    <div class="lbl">Muscle</div>
+    <div class="mgrid" id="edM"></div>
+    <div class="two">
+      <div>
+        <div class="lbl">Sets</div>
+        <div class="num" id="edSetsWrap">
+          <button type="button" data-d="-1" aria-label="Fewer sets">−</button>
+          <input id="edSets" type="number" inputmode="numeric" min="1" max="15">
+          <button type="button" data-d="1" aria-label="More sets">+</button>
+        </div>
+      </div>
+      <div>
+        <div class="lbl">Reps per set</div>
+        <div class="num" id="edRepsWrap">
+          <button type="button" data-d="-1" aria-label="Fewer reps">−</button>
+          <input id="edReps" type="number" inputmode="numeric" min="1" max="30">
+          <button type="button" data-d="1" aria-label="More reps">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="lbl">Effort</div>
+    <div class="seg" id="edBand"></div>
+    <p class="preview" id="edPrev"></p>
+    <div class="edbtns">
+      <button type="button" class="btn danger" id="edDel">Delete</button>
+      <span class="sp"></span>
+      <button type="button" class="btn" id="edCancel">Cancel</button>
+      <button type="button" class="btn primary" id="edSave" autofocus>Save</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 const THRESHOLD = 5;
@@ -421,127 +479,172 @@ function validPlace(){
   return Object.keys(S.place).every(m => pl.some(p => p.m === m));
 }
 
-function move(m, from, dir){
-  const days = S.days.slice().sort((a,b) => a-b);
-  let i = days.indexOf(from);
-  const taken = S.place[m];
-  for (let n = 0; n < days.length; n++){
-    i = (i + dir + days.length) % days.length;
-    if (!taken.includes(days[i])){
-      S.place[m] = taken.map(d => d === from ? days[i] : d);
-      save(); renderPlan(); return;
-    }
-  }
+const uid = () => Math.random().toString(36).slice(2, 10);
+const byMuscle = (a, b) => MUSCLES.indexOf(a.m) - MUSCLES.indexOf(b.m);
+const entryER = e => e.sets * erPerSet(band(e.band), e.reps);
+const r1 = n => Math.round(n * 10) / 10;
+
+// First open of the calendar: turn the muscle list + auto-placement into day entries.
+function seedWeek(){
+  if (!validPlace()) balance();
+  const w = [[],[],[],[],[],[],[]];
+  plan().forEach(p => (S.place[p.m] || []).forEach(d => w[d].push({id:uid(), m:p.m, sets:p.ps, reps:S.calc.reps, band:p.c.band})));
+  w.forEach(l => l.sort(byMuscle));
+  S.week = w;
 }
 
-function renderPlan(){
-  segment($("days7"), WD.map((d,i) => ({label:d, value:i})), -1, v => {
-    const i = S.days.indexOf(v);
-    if (i >= 0){ if (S.days.length > 1) S.days.splice(i,1); }
-    else S.days.push(v);
-    S.days.sort((a,b) => a-b);
-    S.place = null; update();
-  });
-  [...$("days7").children].forEach((b,i) => b.setAttribute("aria-pressed", String(S.days.includes(i))));
-  $("pReps").textContent = S.calc.reps;
+function minutes(sets){
+  const t = sets * MIN_PER_SET;
+  return t < 60 ? `${t} min` : `${Math.floor(t/60)}h ${String(t%60).padStart(2,"0")}m`;
+}
 
-  const ml = $("mlist");
-  ml.innerHTML = "";
-  MUSCLES.forEach(m => {
-    const c = S.muscles[m];
-    const b = band(c.band);
-    const ps = setsFor(c.target, b, S.calc.reps);
-    const fEff = Math.min(c.freq, S.days.length);
-    const row = document.createElement("div");
-    row.className = "mrow" + (c.on ? "" : " off");
-    row.innerHTML = `
-      <label class="mname"><input type="checkbox" ${c.on ? "checked" : ""}>${m}</label>
-      <div class="f" data-l="Sessions / wk"><div class="seg"></div></div>
-      <div class="b" data-l="Effort"><select>${BANDS.map(x => `<option value="${x.id}" ${x.id === c.band ? "selected" : ""}>${x.label}</option>`).join("")}</select></div>
-      <div class="t" data-l="ER / session"><select>${[10,15,20,25,30,35,40,50].map(v => `<option ${v === c.target ? "selected" : ""}>${v}</option>`).join("")}</select></div>
-      <div class="mcalc">${c.on ? ps : "—"}<small>${c.on ? `× ${fEff} = ${ps*fEff}` : "sets"}</small></div>`;
-    row.querySelector("input").onchange = e => { c.on = e.target.checked; S.place = null; update(); };
-    segment(row.querySelector(".seg"), [1,2,3,4].map(v => ({label:String(v), value:v})), c.freq, v => { c.freq = v; S.place = null; update(); });
-    const sels = row.querySelectorAll("select");
-    sels[0].onchange = e => { c.band = e.target.value; S.place = null; update(); };
-    sels[1].onchange = e => { c.target = +e.target.value; S.place = null; update(); };
-    ml.appendChild(row);
-  });
+function renderWeek(){
+  const W = S.week;
+  const dayER = W.map(l => l.reduce((a,e) => a + entryER(e), 0));
+  const daySets = W.map(l => l.reduce((a,e) => a + e.sets, 0));
+  const maxER = Math.max(1, ...dayER);
+  const trained = W.filter(l => l.length).length;
+  const totSets = daySets.reduce((a,v) => a + v, 0);
+  const totER = dayER.reduce((a,v) => a + v, 0);
 
-  if (!validPlace()) balance();
-  save();
+  $("weektot").innerHTML = `<div>Training days<b>${trained}</b></div><div>Hard sets<b>${totSets}</b></div><div class="er">Effective reps<b>${fmt(r1(totER))}</b></div><div>Time<b>≈${minutes(totSets)}</b></div>`;
 
-  const pl = plan();
-  const byDay = {}; S.days.forEach(d => byDay[d] = []);
-  pl.forEach(p => (S.place[p.m] || []).forEach(d => byDay[d] && byDay[d].push(p)));
-  const loads = S.days.map(d => byDay[d].reduce((a,p) => a + p.ps, 0));
-  const maxLoad = Math.max(1, ...loads);
-
-  const wk = $("week");
-  wk.innerHTML = "";
+  const cal = $("cal");
+  cal.innerHTML = "";
   WD.forEach((name, d) => {
-    const on = S.days.includes(d);
+    const list = W[d];
     const el = document.createElement("div");
-    el.className = "day" + (on ? "" : " rest");
-    if (!on){
-      el.innerHTML = `<div class="dhead"><span class="dname" style="color:var(--ink-faint)">${name}</span><span class="dsum">Rest</span></div>`;
-      wk.appendChild(el); return;
+    el.className = "day" + (list.length ? "" : " rest");
+    if (!list.length){
+      el.innerHTML = `<div class="dhead"><span class="dname">${name}</span><span class="dsum">Rest</span></div>`;
+    } else {
+      el.innerHTML = `<div class="dhead"><span class="dname">${name}</span><span class="der">${fmt(r1(dayER[d]))}<small>ER</small></span></div>
+        <div class="dsum">${daySets[d]} sets · ≈${minutes(daySets[d])}</div>
+        <div class="loadbar"><i style="width:${100*dayER[d]/maxER}%"></i></div>`;
+      const prev = W[(d + 6) % 7], next = W[(d + 1) % 7];
+      list.forEach((e, i) => {
+        const b2b = prev.some(x => x.m === e.m) || next.some(x => x.m === e.m);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "entry";
+        btn.setAttribute("aria-label", `Edit ${e.m} on ${name}`);
+        btn.innerHTML = `<span class="ename">${e.m}<small>${e.sets}×${e.reps} · ${band(e.band).label}${b2b ? ` · <span class="flag">day in a row</span>` : ""}</small></span><span class="eer">${fmt(r1(entryER(e)))}<small>ER</small></span>`;
+        btn.onclick = () => openEditor(d, i);
+        el.appendChild(btn);
+      });
     }
-    const list = byDay[d].sort((a,b) => MUSCLES.indexOf(a.m) - MUSCLES.indexOf(b.m));
-    const total = list.reduce((a,p) => a + p.ps, 0);
-    el.innerHTML = `<div class="dhead"><span class="dname">${name}</span><span class="dsum">${total} sets · ≈${total*MIN_PER_SET} min</span></div><div class="loadbar"><i style="width:${100*total/maxLoad}%"></i></div>`;
-    if (!list.length) el.innerHTML += `<div class="empty">Nothing here yet</div>`;
-    list.forEach(p => {
-      const g = gaps(S.place[p.m]);
-      const prev = (d + 6) % 7, next = (d + 1) % 7;
-      const b2b = S.place[p.m].length > 1 && (S.place[p.m].includes(prev) || S.place[p.m].includes(next));
-      const s = document.createElement("div");
-      s.className = "slot";
-      const canMove = S.days.length > S.place[p.m].length;
-      s.innerHTML = `<button class="mv" aria-label="Move ${p.m} earlier" ${canMove ? "" : "disabled"}>‹</button>
-        <div class="sname">${p.m}<small>${p.b.label}${b2b ? ` · <span class="flag">day in a row</span>` : ""}</small></div>
-        <span class="ssets">${p.ps}</span>
-        <button class="mv" aria-label="Move ${p.m} later" ${canMove ? "" : "disabled"}>›</button>`;
-      const [l, r] = s.querySelectorAll(".mv");
-      l.onclick = () => move(p.m, d, -1);
-      r.onclick = () => move(p.m, d, 1);
-      el.appendChild(s);
-    });
-    wk.appendChild(el);
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "add";
+    add.textContent = "+ Add";
+    add.setAttribute("aria-label", `Add a muscle on ${name}`);
+    add.onclick = () => openEditor(d, null);
+    el.appendChild(add);
+    cal.appendChild(el);
   });
 
+  // Alerts
   const alerts = [];
-  pl.forEach(p => {
-    if (p.c.freq > S.days.length) alerts.push(`${p.m}: ${p.c.freq} sessions asked, only ${S.days.length} training day${S.days.length > 1 ? "s" : ""}. Using ${p.freq}.`);
-    if (p.ps > SESSION_SETS_MAX) alerts.push(`${p.m}: ${p.ps} sets in one session is more than ${SESSION_SETS_MAX}. Add a session or train closer to failure.`);
+  W.forEach((l, d) => {
+    const per = {};
+    l.forEach(e => per[e.m] = (per[e.m] || 0) + e.sets);
+    Object.entries(per).forEach(([m, n]) => { if (n > SESSION_SETS_MAX) alerts.push(`${WD[d]} · ${m}: ${n} sets in one session is more than ${SESSION_SETS_MAX}. Split it over two days or train closer to failure.`); });
   });
-  const active = loads.filter(v => v > 0);
+  const active = daySets.filter(v => v > 0);
   if (active.length > 1 && Math.max(...active) - Math.min(...active) > 6) alerts.push(`Days are uneven: ${Math.min(...active)} to ${Math.max(...active)} sets.`);
   $("alerts").innerHTML = alerts.map(a => `<li>${a}</li>`).join("");
 
-  let tw = 0, te = 0;
-  $("sumTable").innerHTML = `<thead><tr><th>Muscle</th><th>Days</th><th>Sets / wk</th><th>ER / wk</th><th>Range</th></tr></thead><tbody>` +
-    (pl.length ? pl.map(p => {
-      const w = p.ps * p.freq, er = Math.round(p.ps * p.e * p.freq);
-      tw += w; te += er;
-      const [cls, txt] = weekStatus(w);
-      const ds = (S.place[p.m] || []).slice().sort((a,b) => a-b).map(d => WD[d]).join(" ");
-      return `<tr><td>${p.m}</td><td>${ds}</td><td>${w}</td><td>${er}</td><td><span class="status ${cls}">${txt}</span></td></tr>`;
-    }).join("") + `<tr><td><b>Total</b></td><td></td><td><b>${tw}</b></td><td><b>${te}</b></td><td></td></tr>` : `<tr><td colspan="5" style="text-align:left;color:var(--ink-dim)">Turn on at least one muscle.</td></tr>`) + "</tbody>";
+  // Matrix
+  const ms = MUSCLES.filter(m => W.some(l => l.some(e => e.m === m)));
+  const cell = (m, d) => W[d].filter(e => e.m === m).reduce((a,e) => a + entryER(e), 0);
+  const grid = ms.map(m => WD.map((_, d) => cell(m, d)));
+  const maxCell = Math.max(1, ...grid.flat());
+  const head = `<thead><tr><th>Muscle</th>${WD.map(d => `<th>${d.slice(0,2)}</th>`).join("")}<th>ER / wk</th></tr></thead>`;
+  if (!ms.length){
+    $("matrix").innerHTML = head + `<tbody><tr><td colspan="9" style="color:var(--ink-dim)">Add a muscle to a day to see the week here.</td></tr></tbody>`;
+    return;
+  }
+  const body = ms.map((m, i) => {
+    const sets = W.reduce((a,l) => a + l.filter(e => e.m === m).reduce((x,e) => x + e.sets, 0), 0);
+    const [cls, txt] = weekStatus(sets);
+    const tot = grid[i].reduce((a,v) => a + v, 0);
+    return `<tr><td class="mcell">${m}<small>${sets} sets · <span class="status ${cls}">${txt}</span></small></td>` +
+      grid[i].map(v => v ? `<td class="c" style="background:color-mix(in srgb, var(--accent) ${Math.round(12 + 48*v/maxCell)}%, transparent)">${fmt(r1(v))}</td>` : `<td class="c z">·</td>`).join("") +
+      `<td><b>${fmt(r1(tot))}</b></td></tr>`;
+  }).join("");
+  const foot = `<tfoot><tr><td>Day total</td>${dayER.map(v => `<td>${v ? fmt(r1(v)) : ""}</td>`).join("")}<td>${fmt(r1(totER))}</td></tr></tfoot>`;
+  $("matrix").innerHTML = head + `<tbody>${body}</tbody>` + foot;
 }
 
+// Editor
+let E = null;
+function openEditor(d, i){
+  if (i === null){
+    const used = S.week[d].map(e => e.m);
+    E = {d, i:null, from:d, m:MUSCLES.find(m => !used.includes(m)) || MUSCLES[0], sets:3, reps:S.calc.reps, band:"r13"};
+  } else {
+    const e = S.week[d][i];
+    E = {d, i, from:d, m:e.m, sets:e.sets, reps:e.reps, band:e.band};
+  }
+  $("edDel").style.visibility = i === null ? "hidden" : "visible";
+  $("edSave").textContent = i === null ? "Add" : "Save";
+  renderEditor();
+  $("ed").showModal();
+}
+function renderEditor(){
+  $("edTitle").textContent = (E.i === null ? "Add to " : "Edit · ") + WD[E.d];
+  segment($("edDay"), WD.map((n, d) => ({label:n, value:d})), E.d, v => { E.d = v; renderEditor(); });
+  const mg = $("edM");
+  mg.innerHTML = "";
+  MUSCLES.forEach(m => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = m;
+    b.setAttribute("aria-pressed", String(m === E.m));
+    b.onclick = () => { E.m = m; renderEditor(); };
+    mg.appendChild(b);
+  });
+  segment($("edBand"), BANDS.map(b => ({label:b.label, value:b.id})), E.band, v => { E.band = v; renderEditor(); });
+  if (document.activeElement !== $("edSets")) $("edSets").value = E.sets;
+  if (document.activeElement !== $("edReps")) $("edReps").value = E.reps;
+  const per = erPerSet(band(E.band), E.reps);
+  $("edPrev").innerHTML = `${E.sets} sets × ${fmt(r1(per))} ER per set = <b>${fmt(r1(E.sets*per))} effective reps</b>`;
+}
+function edStepper(wrap, input, key, lo, hi){
+  wrap.querySelectorAll("button").forEach(b => b.onclick = () => { E[key] = Math.max(lo, Math.min(hi, E[key] + +b.dataset.d)); renderEditor(); });
+  input.oninput = () => { const v = parseInt(input.value, 10); if (Number.isFinite(v) && v >= lo && v <= hi){ E[key] = v; renderEditor(); } };
+  input.onblur = () => { input.value = E[key]; };
+}
+edStepper($("edSetsWrap"), $("edSets"), "sets", 1, 15);
+edStepper($("edRepsWrap"), $("edReps"), "reps", 1, 30);
+$("edCancel").onclick = () => $("ed").close();
+$("ed").addEventListener("click", ev => { if (ev.target === $("ed")) $("ed").close(); });
+$("edSave").onclick = () => {
+  const entry = {id: E.i === null ? uid() : S.week[E.from][E.i].id, m:E.m, sets:E.sets, reps:E.reps, band:E.band};
+  if (E.i !== null) S.week[E.from].splice(E.i, 1);
+  S.week[E.d].push(entry);
+  S.week[E.d].sort(byMuscle);
+  $("ed").close(); save(); renderWeek();
+  toast(E.i === null ? `${E.m} added to ${WD[E.d]}` : (E.d !== E.from ? `${E.m} moved to ${WD[E.d]}` : "Saved"));
+};
+$("edDel").onclick = () => {
+  S.week[E.from].splice(E.i, 1);
+  $("ed").close(); save(); renderWeek(); toast(`${E.m} removed`);
+};
+
 function planText(){
-  const pl = plan();
-  const lines = [`Weekly structure · ${S.calc.reps} reps per set`, ""];
-  S.days.forEach(d => {
-    const list = pl.filter(p => (S.place[p.m] || []).includes(d)).sort((a,b) => MUSCLES.indexOf(a.m) - MUSCLES.indexOf(b.m));
-    const total = list.reduce((a,p) => a + p.ps, 0);
-    lines.push(`${WD[d]} (${total} sets)`);
-    list.forEach(p => lines.push(`  ${p.m}: ${p.ps} sets @ ${p.b.label}`));
+  const lines = ["Weekly plan", ""];
+  S.week.forEach((l, d) => {
+    if (!l.length) return;
+    const sets = l.reduce((a,e) => a + e.sets, 0), er = l.reduce((a,e) => a + entryER(e), 0);
+    lines.push(`${WD[d]} (${sets} sets, ${fmt(r1(er))} ER)`);
+    l.forEach(e => lines.push(`  ${e.m}: ${e.sets}×${e.reps} @ ${band(e.band).label} = ${fmt(r1(entryER(e)))} ER`));
     lines.push("");
   });
   lines.push("Per week");
-  pl.forEach(p => lines.push(`  ${p.m}: ${p.ps*p.freq} sets, ~${Math.round(p.ps*p.e*p.freq)} effective reps`));
+  MUSCLES.forEach(m => {
+    const es = S.week.flat().filter(e => e.m === m);
+    if (es.length) lines.push(`  ${m}: ${es.reduce((a,e) => a + e.sets, 0)} sets, ${fmt(r1(es.reduce((a,e) => a + entryER(e), 0)))} effective reps`);
+  });
   return lines.join("\n");
 }
 
@@ -550,33 +653,33 @@ function toast(t){
   clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("on"), 1800);
 }
 
-function update(){ renderCalc(); renderPlan(); save(); }
+function update(){ renderCalc(); renderWeek(); save(); }
 
 function stepper(wrap, input, key, lo, hi){
   wrap.querySelectorAll("button").forEach(b => b.onclick = () => {
     S.calc[key] = Math.max(lo, Math.min(hi, S.calc[key] + +b.dataset.d));
-    if (key === "reps") S.place = null;
     update();
   });
   input.oninput = () => {
     const v = parseInt(input.value, 10);
-    if (Number.isFinite(v) && v >= lo && v <= hi){ S.calc[key] = v; if (key === "reps") S.place = null; update(); }
+    if (Number.isFinite(v) && v >= lo && v <= hi){ S.calc[key] = v; update(); }
   };
   input.onblur = () => { input.value = S.calc[key]; };
 }
 stepper($("cRepsWrap"), $("cReps"), "reps", 1, 30);
 stepper($("cCustomWrap"), $("cCustom"), "custom", 5, 100);
 
-$("balance").onclick = () => { balance(); save(); renderPlan(); toast("Days re-balanced"); };
 $("copy").onclick = async () => {
   try { await navigator.clipboard.writeText(planText()); toast("Plan copied"); }
   catch(e) { toast("Copy blocked by the browser"); }
 };
-$("reset").onclick = () => { if (confirm("Reset everything to the starting plan?")) { S = defaults(); update(); } };
+$("clear").onclick = () => { if (confirm("Remove every entry from the week?")) { S.week = [[],[],[],[],[],[],[]]; save(); renderWeek(); } };
+$("reset").onclick = () => { if (confirm("Reset everything to the starting plan?")) { S = defaults(); seedWeek(); update(); } };
 
 let rt;
 addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderCalc, 120); });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderCalc);
+if (!Array.isArray(S.week) || S.week.length !== 7) seedWeek();
 update();
 </script>
 </body>
