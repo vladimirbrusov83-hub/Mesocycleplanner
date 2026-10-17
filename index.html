@@ -63,6 +63,8 @@ button{font:inherit;color:inherit}
 .dlabel{flex:1;min-width:0;border:0;border-bottom:1px dashed transparent;background:transparent;font:600 13px var(--body);color:var(--ink-dim);padding:2px 0}
 .dlabel:hover,.dlabel:focus{border-bottom-color:var(--line-2);outline:none;color:var(--ink)}
 .dmenu{border:0;background:transparent;color:var(--ink-faint);cursor:pointer;font-size:18px;line-height:1;padding:2px 4px;border-radius:6px}
+.dclr{border:0;background:transparent;color:var(--ink-faint);cursor:pointer;font:600 11.5px var(--body);padding:3px 5px;border-radius:6px}
+.dclr:hover{color:var(--bad);background:var(--panel-2)}
 .dmenu:hover{color:var(--accent);background:var(--panel-2)}
 
 .ex{background:var(--panel-2);border-radius:9px;padding:6px 7px;min-width:0}
@@ -88,6 +90,8 @@ button{font:inherit;color:inherit}
 .sn{width:16px;text-align:center;font-size:12px;font-weight:700;color:var(--ink-dim);flex:none}
 .srow .seg{display:flex;gap:3px;flex:1;min-width:0}
 .srow .seg button{flex:1;min-width:0;height:30px;border-radius:7px;border:1px solid var(--line-2);background:var(--panel);font:700 13px var(--body);cursor:pointer;padding:0}
+.srow .seg button.easy{color:var(--ink-faint);font-size:11.5px}
+.srow .seg button.on.easy{background:var(--ink-faint);border-color:var(--ink-faint);color:#fff}
 .srow .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .srow .seg button:focus-visible,.sx:focus-visible,.addset:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .sx{flex:none;width:22px;height:30px;border:0;background:transparent;color:var(--ink-faint);font-size:17px;cursor:pointer;border-radius:6px;padding:0}
@@ -127,6 +131,18 @@ tr:last-child td{border-bottom:0}
 .mcard.b-in{border-color:rgba(21,128,61,.45)}.mcard.b-in b{color:var(--good)}
 .mcard.b-low b,.mcard.b-above b{color:var(--warn)}
 .mcard.b-below{border-color:rgba(220,38,38,.35)}.mcard.b-below b{color:var(--bad)}
+.crow{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.tabs2{display:inline-flex;background:var(--panel-2);border-radius:9px;padding:3px;gap:2px;align-self:flex-start}
+.tabs2 button{border:0;background:transparent;font:700 13px var(--body);padding:6px 14px;border-radius:7px;cursor:pointer;color:var(--ink-dim);min-height:32px}
+.tabs2 button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.cchip{display:inline-flex;align-items:center;gap:5px}
+.cchip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.cchip.on{background:var(--panel);border-color:var(--ink-dim);color:var(--ink)}
+.cwrap{position:relative;width:100%;overflow:hidden}
+.cwrap svg{display:block;touch-action:pan-y}
+.cwrap svg text{font-family:var(--body)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;padding:7px 9px;border-radius:8px;line-height:1.5;opacity:0;transition:opacity .1s;white-space:nowrap;z-index:5}
+.tdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;border:1px solid rgba(255,255,255,.6)}
 .legend{font-size:12px;color:var(--ink-faint);margin:8px 0 0}
 
 /* Dialogs */
@@ -171,10 +187,10 @@ tr:last-child td{border-bottom:0}
       <button class="btn" data-act="openlib">Exercises & muscles</button>
       <button class="btn" data-act="copyweek">Copy week 1 → 2</button>
       <button class="btn" data-act="export">Copy as text</button>
-      <button class="btn" data-act="reset">Clear all</button>
+      <button class="btn danger" data-act="reset">Clear page</button>
     </div>
   </div>
-  <p class="rule">Each set scores <b>5 − RIR</b> effective reps (RIR 0 = 5, RIR 4 = 1). A lift's <b>Also works ½</b> muscles get half a set and half its effective reps. Day: effective reps per muscle, 20–40 is the range. Week: sets per muscle, 10–16 is the range.</p>
+  <p class="rule">Each set scores <b>5 − RIR</b> effective reps (RIR 0 = 5, RIR 4 = 1; RIR 5+ is a warm-up: no effective reps, not a working set). A lift's <b>Also works ½</b> muscles get half a set and half its effective reps. Day: effective reps per muscle, 20–40 is the range. Week: sets per muscle, 10–16 is the range.</p>
   <div id="app"></div>
 </div>
 <div id="dlg"></div>
@@ -236,6 +252,9 @@ const PRESETS = SEED.map(([name, muscle]) => ({ name, muscle, also: SEED_ALSO[na
 /** Effective reps for one set. No reps are planned, so each set is assumed to
  *  have at least 5 reps: min(reps, 5 − RIR) is then just 5 − RIR. */
 const erOf = rir => rir > MAX_RIR ? 0 : Math.max(0, THRESHOLD - rir);
+/** A set at RIR 5+ is too far from failure to be training: no ER, not a working set. */
+const working = sets => sets.filter(r => r <= MAX_RIR).length;
+const rirLabel = r => r > MAX_RIR ? "5+" : String(r);
 
 /** [muscle, credit] pairs: main muscle 1, each helper ½, a helper equal to the
  *  main muscle or listed twice counts once. Same as muscleCredits(). */
@@ -248,7 +267,7 @@ function credits(ex){
 function byMuscle(list){
   const map = new Map();
   for (const ex of list) {
-    const n = ex.sets.length, er = ex.sets.reduce((s, r) => s + erOf(r), 0);
+    const n = working(ex.sets), er = ex.sets.reduce((s, r) => s + erOf(r), 0);
     for (const [m, c] of credits(ex)) {
       const o = map.get(m) || { sets: 0, er: 0 };
       o.sets += c * n; o.er += c * er;
@@ -304,7 +323,8 @@ const isOpen = (w, d, i) => open && open.w === w && open.d === d && open.i === i
 
 /* ---------- render ---------- */
 function render(){
-  $("app").innerHTML = S.weeks.map((week, w) => renderWeek(week, w)).join("");
+  $("app").innerHTML = S.weeks.map((week, w) => renderWeek(week, w)).join("") + `<section class="week" id="chart"></section>`;
+  renderChart();
   save();
   if (editing) renderEditor();
 }
@@ -337,7 +357,7 @@ function renderEditor(){
 
 function renderWeek(week, w){
   const all = week.flatMap(d => d.ex);
-  const sets = all.reduce((n, e) => n + e.sets.length, 0);
+  const sets = all.reduce((n, e) => n + working(e.sets), 0);
   const trained = week.filter(d => d.ex.length).length;
   return `<section class="week">
     <div class="whead"><h2>Week ${w + 1}</h2>
@@ -349,12 +369,12 @@ function renderWeek(week, w){
 
 function renderDay(day, w, d){
   const rows = byMuscle(day.ex);
-  const sets = day.ex.reduce((n, e) => n + e.sets.length, 0);
+  const sets = day.ex.reduce((n, e) => n + working(e.sets), 0);
   return `<div class="day${day.ex.length ? "" : " rest"}">
     <div class="dhead">
       <span class="dname">${WD[d]}</span>
       <input class="dlabel" data-label="${w},${d}" value="${esc(day.label)}" placeholder="${day.ex.length ? "Name this day" : "Rest"}" aria-label="Name for week ${w + 1} ${WD[d]}">
-      ${day.ex.length ? `<button class="dmenu" data-act="daymenu" data-w="${w}" data-d="${d}" aria-label="Copy or clear ${WD[d]}">⋯</button>` : ""}
+      ${day.ex.length ? `<button class="dclr" data-act="clearday1" data-w="${w}" data-d="${d}" aria-label="Clear ${WD[d]}">Clear</button><button class="dmenu" data-act="daymenu" data-w="${w}" data-d="${d}" aria-label="Copy ${WD[d]}">⋯</button>` : ""}
     </div>
     ${day.ex.map((ex, i) => renderEx(ex, w, d, i)).join("")}
     <button class="add" data-act="pick" data-w="${w}" data-d="${d}">+ Exercise</button>
@@ -364,7 +384,7 @@ function renderDay(day, w, d){
         const many = o.sets > SESSION_SETS_MAX;
         return `<tr><td>${esc(m)}</td><td class="${many ? "b-above" : ""}" title="${many ? "more than " + SESSION_SETS_MAX + " sets in one session" : ""}">${fmt(o.sets)}</td><td class="b-${b}" title="${BAND_LABEL[b]}">${fmt(o.er)}</td></tr>`;
       }).join("")}
-      </tbody></table><div class="emus" style="text-align:right">${sets} sets on the floor</div>` : ""}
+      </tbody></table><div class="emus" style="text-align:right">${sets} working set${sets === 1 ? "" : "s"}</div>` : ""}
   </div>`;
 }
 
@@ -384,7 +404,7 @@ function renderEx(ex, w, d, i){
       <div class="shint"><span>Set</span><span>RIR</span></div>
       ${ex.sets.map((r, s) => `<div class="srow">
         <span class="sn">${s + 1}</span>
-        <div class="seg">${[0,1,2,3,4].map(v => `<button class="${v === r ? "on" : ""}" data-act="setrir" ${at} data-s="${s}" data-r="${v}" aria-label="Set ${s + 1} RIR ${v}" aria-pressed="${v === r}">${v}</button>`).join("")}</div>
+        <div class="seg">${[0,1,2,3,4,5].map(v => `<button class="${v === r ? "on" : ""}${v > MAX_RIR ? " easy" : ""}" data-act="setrir" ${at} data-s="${s}" data-r="${v}" aria-label="Set ${s + 1} RIR ${rirLabel(v)}" aria-pressed="${v === r}">${rirLabel(v)}</button>`).join("")}</div>
         <button class="sx" data-act="rmset" ${at} data-s="${s}" aria-label="Remove set ${s + 1}">×</button>
       </div>`).join("")}
     </div>
@@ -428,6 +448,130 @@ function addGroup(raw){
   return name;
 }
 function focusNg(){ setTimeout(() => $("ng")?.focus(), 0); }
+
+/* ---------- chart: effective reps by day / week ---------- */
+const SERIES = ["#2a78d6", "#eb6834", "#6250d6", "#1baf7a"];   // validated categorical slots 1-4
+const MAX_LINES = 4;
+if (!S.chart) S.chart = { mode: "day", sel: null, colors: {} };
+
+/** ER per muscle for each of the 14 days, plus each week's total. */
+function chartData(){
+  const days = S.weeks.flat().map(day => new Map(byMuscle(day.ex).map(([m, o]) => [m, o.er])));
+  const present = muscles().filter(m => days.some(d => d.has(m)));
+  return { days, present };
+}
+/** Keeps a muscle's color while it stays selected; a new one takes the first free slot. */
+function colorOf(m){
+  const c = S.chart.colors;
+  if (c[m] === undefined) {
+    const used = new Set(S.chart.sel.filter(x => x !== m).map(x => c[x]));
+    c[m] = [0, 1, 2, 3].find(k => !used.has(k)) ?? 0;
+  }
+  return SERIES[c[m]];
+}
+
+function renderChart(){
+  const el = $("chart");
+  const { days, present } = chartData();
+  if (!present.length) { el.innerHTML = ""; return; }
+  const C = S.chart;
+  if (!C.sel) {   // first time: the biggest muscles over the two weeks
+    const tot = m => days.reduce((a, d) => a + (d.get(m) || 0), 0);
+    C.sel = [...present].sort((a, b) => tot(b) - tot(a)).slice(0, 3);
+  }
+  C.sel = C.sel.filter(m => present.includes(m));
+  if (!C.sel.length) C.sel = present.slice(0, 1);
+  for (const m of Object.keys(C.colors)) if (!C.sel.includes(m)) delete C.colors[m];
+
+  const week = C.mode === "week";
+  // Per day: that day's ER. Week: running total, back to zero every Monday.
+  const series = C.sel.map(m => {
+    let run = 0;
+    return { m, color: colorOf(m), v: days.map((d, i) => {
+      if (i % 7 === 0) run = 0;
+      run += d.get(m) || 0;
+      return week ? run : (d.get(m) || 0);
+    }) };
+  });
+  el.innerHTML = `<div class="whead"><h2>Effective reps</h2>
+      <span>${week ? "running total through each week" : "per day, per muscle"}</span></div>
+    <div class="wsum">
+      <div class="crow">
+        <div class="tabs2" role="tablist">
+          <button role="tab" aria-selected="${!week}" class="${week ? "" : "on"}" data-act="cmode" data-m="day">By day</button>
+          <button role="tab" aria-selected="${week}" class="${week ? "on" : ""}" data-act="cmode" data-m="week">By week</button>
+        </div>
+        <div class="chips">${present.map(m => {
+          const on = C.sel.includes(m), full = !on && C.sel.length >= MAX_LINES;
+          return `<button class="chip cchip${on ? " on" : ""}" data-act="cmus" data-m="${esc(m)}" aria-pressed="${on}" ${full ? `disabled title="Up to ${MAX_LINES} lines"` : ""}>${on ? `<i style="background:${colorOf(m)}"></i>` : ""}${esc(m)}</button>`;
+        }).join("")}</div>
+      </div>
+      <div class="cwrap" id="cwrap"><svg id="csvg" role="img" aria-label="Effective reps ${week ? "running total per week" : "per day"} for ${C.sel.join(", ")}"></svg><div class="tip" id="ctip"></div></div>
+      <p class="legend">${week ? "Each line climbs through the week and starts again on Monday, so the Sunday point is the week's total." : `Shaded band: ${SESSION_LOW}–${SESSION_HIGH} effective reps per muscle per session. Rest days sit at 0.`} Pick up to ${MAX_LINES} muscles.</p>
+    </div>`;
+  drawChart(series, week);
+}
+
+function drawChart(series, week){
+  const wrap = $("cwrap"), svg = $("csvg");
+  const W = Math.max(300, wrap.clientWidth), H = W < 560 ? 230 : 280;
+  const padL = 34, padR = week ? (W < 560 ? 64 : 96) : 18, padT = 14, padB = 40;
+  const iw = W - padL - padR, ih = H - padT - padB;
+  const maxV = Math.max(week ? 10 : SESSION_HIGH + 5, ...series.flatMap(s => s.v));
+  const step = maxV > 120 ? 40 : maxV > 60 ? 20 : 10;
+  const top = Math.ceil(maxV / step) * step;
+  const x = i => padL + (iw * i) / 13, y = v => padT + ih - (ih * v) / top;
+  let g = "";
+  for (let v = 0; v <= top; v += step)
+    g += `<line x1="${padL}" x2="${padL + iw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/>
+          <text x="${padL - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--ink-faint)">${v}</text>`;
+  if (!week) g += `<rect x="${padL}" width="${iw}" y="${y(SESSION_HIGH)}" height="${y(SESSION_LOW) - y(SESSION_HIGH)}" fill="rgba(21,128,61,.08)"/>`;
+  // week divider
+  const mid = (x(6) + x(7)) / 2;
+  g += `<line x1="${mid}" x2="${mid}" y1="${padT}" y2="${padT + ih}" stroke="var(--line-2)" stroke-dasharray="3 3"/>`;
+  for (let i = 0; i < 14; i++)
+    g += `<text x="${x(i)}" y="${padT + ih + 15}" text-anchor="middle" font-size="10.5" fill="var(--ink-dim)">${W < 560 ? WD[i % 7][0] : WD[i % 7]}</text>`;
+  g += `<text x="${(x(0) + x(6)) / 2}" y="${padT + ih + 32}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink-dim)">WEEK 1</text>
+        <text x="${(x(7) + x(13)) / 2}" y="${padT + ih + 32}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink-dim)">WEEK 2</text>`;
+  // lines; in week mode each week is its own segment
+  const segs = week ? [[0, 7], [7, 14]] : [[0, 14]];
+  for (const s of series) {
+    for (const [a, b] of segs) {
+      const pts = s.v.slice(a, b).map((v, k) => `${x(a + k)},${y(v)}`).join(" ");
+      g += `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }
+    s.v.forEach((v, i) => { if (v > 0) g += `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${s.color}" stroke="var(--panel)" stroke-width="2"/>`; });
+  }
+  // direct labels at the right end, nudged apart
+  const ends = series.map(s => ({ s, yy: y(s.v[13]) })).sort((a, b) => a.yy - b.yy);
+  for (let k = 1; k < ends.length; k++) if (ends[k].yy - ends[k - 1].yy < 13) ends[k].yy = ends[k - 1].yy + 13;
+  if (week) for (const e of ends)
+    g += `<text x="${padL + iw + 8}" y="${e.yy + 4}" font-size="11.5" font-weight="600" fill="var(--ink)">${esc(e.s.m.length > 11 && W < 560 ? e.s.m.slice(0, 10) + "…" : e.s.m)} <tspan fill="var(--ink-dim)" font-weight="500">${fmt(e.s.v[13])}</tspan></text>`;
+  g += `<line id="cx" y1="${padT}" y2="${padT + ih}" stroke="var(--ink-faint)" stroke-width="1" visibility="hidden"/>
+        <rect id="chit" x="${padL - 10}" y="0" width="${iw + 20}" height="${H}" fill="transparent"/>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("width", W); svg.setAttribute("height", H);
+  svg.innerHTML = g;
+  const tip = $("ctip"), cx = svg.querySelector("#cx");
+  const move = ev => {
+    const r = svg.getBoundingClientRect();
+    const px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+    const i = Math.max(0, Math.min(13, Math.round(((px - padL) / iw) * 13)));
+    cx.setAttribute("x1", x(i)); cx.setAttribute("x2", x(i)); cx.setAttribute("visibility", "visible");
+    tip.innerHTML = `<b>Week ${i < 7 ? 1 : 2} · ${WD[i % 7]}</b>${week ? " (week so far)" : ""}<br>` +
+      series.map(s => `<span class="tdot" style="background:${s.color}"></span>${esc(s.m)} <b>${fmt(s.v[i])}</b>`).join("<br>");
+    tip.style.opacity = 1;
+    const tw = tip.offsetWidth;
+    tip.style.left = Math.min(Math.max(0, x(i) + 10), W - tw) + "px";
+    tip.style.top = padT + "px";
+  };
+  const hide = () => { tip.style.opacity = 0; cx.setAttribute("visibility", "hidden"); };
+  const hit = svg.querySelector("#chit");
+  hit.addEventListener("mousemove", move); hit.addEventListener("touchstart", move, { passive: true });
+  hit.addEventListener("touchmove", move, { passive: true }); hit.addEventListener("mouseleave", hide);
+}
+let rsz;
+window.addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(renderChart, 120); });
 
 /* ---------- picker ---------- */
 function openPicker(w, d){
@@ -589,7 +733,7 @@ function planText(){
       out.push(`${WD[d]}${day.label ? " — " + day.label : ""}`);
       for (const ex of day.ex) {
         const same = ex.sets.every(r => r === ex.sets[0]);
-        out.push(`  ${ex.name}: ${ex.sets.length} sets @ RIR ${same ? ex.sets[0] : ex.sets.join("/")}`);
+        out.push(`  ${ex.name}: ${ex.sets.length} set${ex.sets.length === 1 ? "" : "s"} @ RIR ${same ? rirLabel(ex.sets[0]) : ex.sets.map(rirLabel).join("/")}`);
       }
     });
     const rows = byMuscle(week.flatMap(d => d.ex));
@@ -703,7 +847,19 @@ document.addEventListener("click", e => {
       [list[open.i], list[j]] = [list[j], list[open.i]]; open.i = j; render(); return;
     }
     case "delex": S.weeks[open.w][open.d].ex.splice(open.i, 1); open = null; selSet = null; editing = false; $("dlg").innerHTML = ""; render(); return;
+    case "cmode": S.chart.mode = b.dataset.m; save(); renderChart(); return;
+    case "cmus": {
+      const m = b.dataset.m, sel = S.chart.sel;
+      if (sel.includes(m)) { if (sel.length > 1) S.chart.sel = sel.filter(x => x !== m); }
+      else if (sel.length < MAX_LINES) sel.push(m);
+      save(); renderChart(); return;
+    }
     case "daymenu": openDayMenu(w, d); return;
+    case "clearday1": {
+      const day = S.weeks[w][d];
+      if (!confirm(`Clear week ${w + 1} ${WD[d]}? (${day.ex.length} exercise${day.ex.length === 1 ? "" : "s"})`)) return;
+      S.weeks[w][d] = { label: "", ex: [] }; render(); return;
+    }
     case "copyday": {
       const [fw, fd] = b.dataset.from.split(",").map(Number), [tw, td] = b.dataset.to.split(",").map(Number);
       const src = S.weeks[fw][fd];
@@ -725,7 +881,7 @@ document.addEventListener("click", e => {
       return;
     }
     case "reset":
-      if (!confirm("Clear both weeks? Your own exercises stay in the list.")) return;
+      if (!confirm("Clear the whole page, both weeks? Your own exercises and muscle groups stay.")) return;
       S.weeks = [emptyWeek(), emptyWeek()]; open = null; render(); return;
   }
 });
