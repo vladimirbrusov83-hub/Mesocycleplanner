@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4f2ee">
-<title>Program Planner</title>
+<title>Mesocycle Planner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
@@ -276,6 +276,23 @@ tr:last-child td{border-bottom:0}
 .stb:hover{border-color:var(--accent);color:var(--accent)}
 .stb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 
+/* How it works + footer */
+.how{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.how summary{cursor:pointer;padding:12px 14px;font:800 18px/1 var(--display);text-transform:uppercase;letter-spacing:.3px;list-style:none;display:flex;align-items:center;gap:8px}
+.how summary::-webkit-details-marker{display:none}
+.how summary::before{content:"";width:7px;height:7px;border-right:2.5px solid var(--ink-dim);border-bottom:2.5px solid var(--ink-dim);transform:rotate(-45deg);transition:transform .15s;margin-right:2px}
+.how[open] summary::before{transform:rotate(45deg)}
+.how summary:hover{color:var(--accent)}
+.how summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:12px}
+.howb{padding:0 14px 12px;max-width:760px}
+.howb h3{font:800 14px/1.2 var(--display);text-transform:uppercase;letter-spacing:.4px;margin:12px 0 3px;color:var(--accent)}
+.howb p{margin:0 0 6px;font-size:14px;color:var(--ink-dim)}
+.howb b{color:var(--ink)}
+.foot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font-size:12.5px;color:var(--ink-faint)}
+.foot b{color:var(--ink-dim)}
+.foot a{color:var(--ink-dim)}
+.foot a:hover{color:var(--accent)}
+
 /* Print sheet (only exists on paper / PDF) */
 .print{display:none}
 @media print{
@@ -311,7 +328,7 @@ tr:last-child td{border-bottom:0}
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="logo"><div class="mark">P</div><div><b>Program Planner</b><small id="sub">Sets · RIR · effective reps</small></div></div>
+    <div class="logo"><div class="mark">M</div><div><b>Mesocycle Planner</b><small id="sub">Sets · RIR · effective reps</small></div></div>
     <div class="acts">
       <button class="btn sw" id="ermode" data-act="ermode" role="switch" aria-checked="true" title="Off = plan and count sets only, no RIR"><span class="swt"><span></span></span>Effective reps</button>
       <button class="btn" data-act="print" title="Print, or choose Save as PDF in the print dialog">Print / PDF</button>
@@ -326,6 +343,28 @@ tr:last-child td{border-bottom:0}
   <p class="rule" id="rule"></p>
   <div id="bar" class="bar" role="region" aria-label="Sets and effective reps per muscle"></div>
   <div id="app"></div>
+  <details class="how">
+    <summary>How this page works</summary>
+    <div class="howb">
+      <h3>1. Build two weeks</h3>
+      <p>Week 1 and Week 2 run Monday to Sunday, with no dates. Tap <b>+ Exercise</b> on a day, tick one or more exercises (search or filter by muscle) and add them. Not in the list? <b>+ New exercise</b> makes your own, with its main muscle and any <b>Also works ½</b> muscles. Name a day (Push, Legs…) in the line next to the weekday. A day with nothing on it is a rest day.</p>
+      <h3>2. Sets and RIR</h3>
+      <p>Each exercise starts with 1 set at RIR 2 (reps in reserve: how many more reps you could have done). Each set is a row: tap its RIR, <b>+ Add set</b> copies the last one, × removes it. Tap an exercise's name to fold it to one line; ✎ moves or removes it.</p>
+      <h3>3. How it is counted</h3>
+      <p>With <b>Effective reps</b> on, each set scores <b>5 − RIR</b> effective reps: RIR 0 = 5, RIR 1 = 4 … RIR 4 = 1. RIR 5+ is a warm-up and counts for nothing. The main muscle gets the full set; each ½ muscle gets half a set (and half its effective reps), so Bench Press 3 × RIR 2 gives Chest 3 sets / 9 ER and Triceps 1.5 sets / 4.5 ER.</p>
+      <p>Turn <b>Effective reps</b> off to plan in plain sets: the RIR buttons give way to a − / + set counter and every set counts as one. Your RIRs are kept for when you switch back.</p>
+      <h3>4. Ranges and colors</h3>
+      <p>Effective reps on: each muscle should get 20–40 ER on a day you train it, and its week range is that × the days it is trained. Effective reps off: each muscle should get 10–16 sets a week. Change any muscle's numbers with <b>ER ranges</b> or <b>Set ranges</b> in the top bar. <span class="b-in">Green</span> = in range, <span class="b-low">amber</span> = under or over, <span class="b-below">red</span> = under half the low end.</p>
+      <h3>5. Reading the results</h3>
+      <p>The top bar stays pinned while you build: one bar per trained muscle against its week range (tap the header to fold it). Under each day is a line per muscle (tap it for a table). <b>Week details</b> under each week show every muscle's week total and days trained, and the chart at the bottom compares days or weeks.</p>
+      <h3>6. Copy, print, keep</h3>
+      <p>Copy a day with its ⋯ menu, or <b>Copy week 1 → 2</b>. <b>Copy as text</b> puts the plan on your clipboard; <b>Print / PDF</b> gives a clean one-page-per-week sheet (choose <b>Save as PDF</b> in the print dialog). The plan is saved in this browser only: no account, nothing sent anywhere. Another phone or browser starts empty.</p>
+    </div>
+  </details>
+  <footer class="foot">
+    <span>Made by <b>Vladimir Brusov</b>, strength coach · <a href="mailto:vladimirbrusov83@gmail.com">vladimirbrusov83@gmail.com</a></span>
+    <span>© 2026 Vladimir Brusov · <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license noopener" target="_blank">CC BY-NC 4.0</a> (free to share and adapt with credit, not for commercial use)</span>
+  </footer>
 </div>
 <div id="print" class="print"></div>
 <div id="dlg"></div>
@@ -441,6 +480,13 @@ function weekBand(sets){
 const DEFAULT_RANGE = [SESSION_LOW, SESSION_HIGH];
 const rangeOf = m => { const r = S.ranges && S.ranges[m]; return Array.isArray(r) && r[1] > 0 ? r : DEFAULT_RANGE; };
 const isCustom = m => !!(S.ranges && S.ranges[m]);
+/* ---- Sets-only mode: a sets range per muscle per week, 10–16 unless you set your own. ---- */
+const SET_RANGE = [WEEK_LOW, WEEK_HIGH];
+const setRangeOf = m => { const r = S.setRanges && S.setRanges[m]; return Array.isArray(r) && r[1] > 0 ? r : SET_RANGE; };
+/** The ranges the sheet edits in the current mode: weekly sets, or ER per day. */
+const rangeStore = () => setsOnly() ? S.setRanges : S.ranges;
+const defRange = () => setsOnly() ? SET_RANGE : DEFAULT_RANGE;
+const curRange = m => setsOnly() ? setRangeOf(m) : rangeOf(m);
 /** Where a number sits against lo–hi: under half of lo red, under lo amber, in range green, over hi amber. */
 function rangeBand(v, lo, hi){
   if (v <= 0) return "none";
@@ -452,7 +498,7 @@ function rangeBand(v, lo, hi){
 /** Days in a week where a muscle gets at least one set. */
 const daysHit = (week, m) => week.filter(d => byMuscle(d.ex).some(([mm, o]) => mm === m && o.sets >= 1)).length;
 /** A week's ER range for a muscle: the day range × days trained (at least 1). */
-const weekRange = (w, m) => { if (setsOnly()) return [WEEK_LOW, WEEK_HIGH]; const d = Math.max(1, daysHit(S.weeks[w], m)), [lo, hi] = rangeOf(m); return [lo * d, hi * d]; };
+const weekRange = (w, m) => { if (setsOnly()) return setRangeOf(m); const d = Math.max(1, daysHit(S.weeks[w], m)), [lo, hi] = rangeOf(m); return [lo * d, hi * d]; };
 const sessionStatus = (m, er) => rangeBand(er, ...rangeOf(m));
 const weekStatus = (m, o, w) => rangeBand(val(o), ...weekRange(w, m));
 /** A day's color for a muscle: its ER range, or in sets-only mode only a flag over 10 sets. */
@@ -470,6 +516,7 @@ if (!S || !Array.isArray(S.weeks) || S.weeks.length !== 2) S = { v: 2, weeks: [e
 if (!Array.isArray(S.custom)) S.custom = [];
 if (!Array.isArray(S.muscles)) S.muscles = [];
 if (!S.ranges || typeof S.ranges !== "object") S.ranges = {};
+if (!S.setRanges || typeof S.setRanges !== "object") S.setRanges = {};
 delete S.targets;   // old weekly targets, replaced by per-day ranges
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
@@ -508,7 +555,7 @@ function renderMode(){
   sw.classList.toggle("on", !so);
   $("sub").textContent = so ? "Sets per muscle" : "Sets · RIR · effective reps";
   $("rule").innerHTML = so
-    ? `Effective reps are <b>off</b>: every set counts as one set, no RIR. A lift's <b>Also works ½</b> muscles get half a set. Each muscle should get <b>10–16 sets a week</b>; more than ${SESSION_SETS_MAX} sets for one muscle in a day is flagged.`
+    ? `Effective reps are <b>off</b>: every set counts as one set, no RIR. A lift's <b>Also works ½</b> muscles get half a set. Each muscle should get <b>${rangeTxt(SET_RANGE)} sets a week</b> (change per muscle with <b>Set ranges</b>); more than ${SESSION_SETS_MAX} sets for one muscle in a day is flagged.`
     : `Each set scores <b>5 − RIR</b> effective reps (RIR 0 = 5, RIR 4 = 1; RIR 5+ is a warm-up: no effective reps, not a working set). A lift's <b>Also works ½</b> muscles get half a set and half its effective reps. Each muscle should get <b>20–40 effective reps</b> on a day you train it (change per muscle with <b>ER ranges</b>); a week’s range is that × the days it is trained.`;
 }
 
@@ -634,7 +681,7 @@ function renderWeekSummary(week){
             <small>${BAND_LABEL[b]}${so ? "" : ` · ${fmt(o.sets)} sets`} · ${freq(m)}×/wk</small></div>`;
     }).join("")}</div>
     ${missing.length ? `<p class="legend">Not trained: ${missing.join(", ")}.</p>` : ""}
-    <p class="legend">${so ? `Week range = ${WEEK_LOW}–${WEEK_HIGH} sets per muscle.` : "Week range = each muscle's per-day ER range (20–40 unless you changed it) × the days it is trained."} Green in range, amber under or over, red under half the low end. ½-credit sets included, so muscles don't add up to the week's total.</p>
+    <p class="legend">${so ? `Week range = each muscle's sets range (${rangeTxt(SET_RANGE)} unless you changed it).` : "Week range = each muscle's per-day ER range (20–40 unless you changed it) × the days it is trained."} Green in range, amber under or over, red under half the low end. ½-credit sets included, so muscles don't add up to the week's total.</p>
   </div>`;
 }
 
@@ -692,8 +739,8 @@ function renderBar(){
       <button class="bfold" data-act="barfold" aria-expanded="${!folded}"><svg class="car" viewBox="0 0 24 24" aria-hidden="true" style="${folded ? "" : "transform:rotate(90deg)"}"><path d="M9 6l6 6-6 6"/></svg>
         ${weeks.map(w => `<span class="bt1">${two ? "W" : "Week "}${w + 1}</span> <small>${tot[w].sets} sets${so ? "" : ` · ${tot[w].er} ER`}</small>`).join(`<span class="bsep"></span>`)}
       </button>
-      ${so ? "" : `<button class="btn tbtn" data-act="targets">ER ranges${Object.keys(S.ranges).length ? ` · ${Object.keys(S.ranges).length} custom` : ""}</button>`}
-      ${!folded && trained.length ? `<span class="bkey">${two ? `<span class="bk2">W1·W2 · bars: W1 top, W2 bottom ·</span>` : ""} <span class="zkey"></span> ${so ? `${WEEK_LOW}–${WEEK_HIGH} sets a week` : "week ER range (per-day range × days trained)"}</span>` : ""}
+      <button class="btn tbtn" data-act="targets">${so ? "Set ranges" : "ER ranges"}${Object.keys(rangeStore()).length ? ` · ${Object.keys(rangeStore()).length} custom` : ""}</button>
+      ${!folded && trained.length ? `<span class="bkey">${two ? `<span class="bk2">W1·W2 · bars: W1 top, W2 bottom ·</span>` : ""} <span class="zkey"></span> ${so ? "week sets range" : "week ER range (per-day range × days trained)"}</span>` : ""}
     </div>
     ${folded ? "" : trained.length ? `<div class="brows${two ? " two" : ""}">
         ${rows}</div>` : `<div class="bnone">Add exercises to a day and each muscle gets a bar here.</div>`}
@@ -720,20 +767,23 @@ function openMusclePick(w, d, i, m, main){
 /* ---------- ER ranges sheet ---------- */
 function openTargets(){
   const list = muscles().filter(m => m !== "Other");
-  $("dlg").innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-label="Effective reps range per training day">
-    <div class="shead"><h3>ER range per day<button class="x" data-act="close" aria-label="Close">×</button></h3>
-      <div class="emus">Effective reps a muscle should get on each day you train it. Default ${rangeTxt(DEFAULT_RANGE)} (the standard hypertrophy range). The week's range is this × the days that week trains the muscle, so 2 days at ${rangeTxt(DEFAULT_RANGE)} = ${rangeTxt(DEFAULT_RANGE.map(v => v * 2))}. Change any muscle; colors everywhere follow.</div></div>
+  const so = setsOnly(), def = defRange();
+  $("dlg").innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-label="${so ? "Sets range per week" : "Effective reps range per training day"}">
+    <div class="shead"><h3>${so ? "Sets per week" : "ER range per day"}<button class="x" data-act="close" aria-label="Close">×</button></h3>
+      <div class="emus">${so
+        ? `How many sets a muscle should get in a week, ½-credit sets included. Default ${rangeTxt(def)} (a common hypertrophy range). Change any muscle; colors everywhere follow.`
+        : `Effective reps a muscle should get on each day you train it. Default ${rangeTxt(def)} (the standard hypertrophy range). The week's range is this × the days that week trains the muscle, so 2 days at ${rangeTxt(def)} = ${rangeTxt(def.map(v => v * 2))}. Change any muscle; colors everywhere follow.`}</div></div>
     <div class="sbody"><div class="form">
       ${list.map(m => {
-        const [lo, hi] = rangeOf(m), c = isCustom(m);
-        return `<div class="trow"><span>${esc(m)}${c ? ` <button class="x rst" data-act="resetrange" data-m="${esc(m)}" aria-label="Reset ${esc(m)} to ${rangeTxt(DEFAULT_RANGE)}" title="Back to ${rangeTxt(DEFAULT_RANGE)}">↺</button>` : ""}</span>
+        const [lo, hi] = curRange(m), c = !!rangeStore()[m];
+        return `<div class="trow"><span>${esc(m)}${c ? ` <button class="x rst" data-act="resetrange" data-m="${esc(m)}" aria-label="Reset ${esc(m)} to ${rangeTxt(def)}" title="Back to ${rangeTxt(def)}">↺</button>` : ""}</span>
           <input class="inp tin${c ? " cu" : ""}" type="number" inputmode="numeric" min="0" max="200" data-rm="${esc(m)}" data-k="0" value="${lo}" aria-label="${esc(m)} low end">
           <span class="dash">–</span>
           <input class="inp tin${c ? " cu" : ""}" type="number" inputmode="numeric" min="1" max="200" data-rm="${esc(m)}" data-k="1" value="${hi}" aria-label="${esc(m)} high end"></div>`;
       }).join("")}
     </div></div>
     <div class="sfoot">
-      <button class="btn" data-act="cleartargets">All back to ${rangeTxt(DEFAULT_RANGE)}</button>
+      <button class="btn" data-act="cleartargets">All back to ${rangeTxt(def)}</button>
       <button class="btn pri" data-act="close">Done</button>
     </div>
   </div></div>`;
@@ -789,7 +839,7 @@ function renderChart(){
       </div>
       ${week ? weekBars(weeks, present) : `<div class="cwrap" id="cwrap"><svg id="csvg" role="img" aria-label="${so ? "Sets" : "Effective reps"} per training day for ${C.sel.join(", ")}"></svg><div class="tip" id="ctip"></div></div>`}
       <p class="legend">${week
-        ? so ? `Bar = the week's sets. Shaded zone = ${WEEK_LOW}–${WEEK_HIGH} sets.` : "Bar = the week's effective reps. Shaded zone = that week's range: the muscle's per-day ER range × the days it is trained."
+        ? so ? `Bar = the week's sets. Shaded zone = the muscle's sets range for a week.` : "Bar = the week's effective reps. Shaded zone = that week's range: the muscle's per-day ER range × the days it is trained."
         : `One bar per chosen muscle on each day that trains it; other days are left out. ${so ? "" : C.sel.every(m => !isCustom(m)) ? `Shaded band: ${rangeTxt(DEFAULT_RANGE)} effective reps, the per-day range.` : "Black ticks on a bar = that muscle's per-day range."} Pick up to ${MAX_LINES} muscles.`}</p>
     </div>`;
   // only days that train at least one of the chosen muscles
@@ -1075,9 +1125,10 @@ function renderPrint(){
       <div class="pdays">${days}</div>
       <table class="psum"><thead><tr><th>Muscle</th><th class="r">Sets</th>${so ? "" : `<th class="r">ER</th>`}<th class="r">${so ? "Sets range" : "ER range"}</th><th class="r">Days</th><th class="r">Status</th></tr></thead><tbody>${rows}</tbody></table></section>`;
   }).join("");
-  $("print").innerHTML = `<header class="phead"><h1>Program Planner</h1><span>${so ? "Sets per muscle" : "Sets · RIR · effective reps"} · ${date}</span></header>
+  $("print").innerHTML = `<header class="phead"><h1>Mesocycle Planner</h1><span>${so ? "Sets per muscle" : "Sets · RIR · effective reps"} · ${date}</span></header>
     ${body || "<p>Nothing planned yet.</p>"}
-    <p class="prule">${$("rule").innerHTML}</p>`;
+    <p class="prule">${$("rule").innerHTML}</p>
+    <p class="prule">Mesocycle Planner · Vladimir Brusov · vladimirbrusov83@gmail.com · © 2026, CC BY-NC 4.0 · mesocycleplanner.vercel.app</p>`;
 }
 window.addEventListener("beforeprint", renderPrint);
 
@@ -1219,9 +1270,10 @@ document.addEventListener("click", e => {
       closeDlg(); render(); return;
     }
     case "cleartargets":
-      if (!confirm(`Put every muscle back to ${rangeTxt(DEFAULT_RANGE)} ER per day?`)) return;
-      S.ranges = {}; render(); openTargets(); return;
-    case "resetrange": delete S.ranges[b.dataset.m]; render(); openTargets(); return;
+      if (!confirm(setsOnly() ? `Put every muscle back to ${rangeTxt(SET_RANGE)} sets per week?` : `Put every muscle back to ${rangeTxt(DEFAULT_RANGE)} ER per day?`)) return;
+      if (setsOnly()) S.setRanges = {}; else S.ranges = {};
+      render(); openTargets(); return;
+    case "resetrange": delete rangeStore()[b.dataset.m]; render(); openTargets(); return;
     case "daymenu": openDayMenu(w, d); return;
     case "clearday1": {
       const day = S.weeks[w][d];
@@ -1271,12 +1323,12 @@ document.addEventListener("change", e => {
 document.addEventListener("input", e => {
   const rm = e.target.dataset.rm;
   if (rm !== undefined) {
-    const r = [...rangeOf(rm)], v = Math.round(Number(e.target.value));
+    const r = [...curRange(rm)], v = Math.round(Number(e.target.value)), store = rangeStore(), def = defRange();
     if (e.target.value === "" || !(v >= 0)) return;   // wait for a number
     r[+e.target.dataset.k] = Math.min(200, v);
     if (r[0] > r[1]) return;                         // low above high: wait until it makes sense
-    if (r[0] === DEFAULT_RANGE[0] && r[1] === DEFAULT_RANGE[1]) delete S.ranges[rm]; else S.ranges[rm] = r;
-    e.target.closest(".trow").querySelectorAll(".tin").forEach(i => i.classList.toggle("cu", isCustom(rm)));
+    if (r[0] === def[0] && r[1] === def[1]) delete store[rm]; else store[rm] = r;
+    e.target.closest(".trow").querySelectorAll(".tin").forEach(i => i.classList.toggle("cu", !!store[rm]));
     render(); return;
   }
   const k = e.target.dataset.label;

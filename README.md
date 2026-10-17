@@ -1,8 +1,8 @@
-# Program Planner
+# Mesocycle Planner
 
 **Plan two weeks of training in sets and RIR, and see the effective reps each muscle gets before you lift.**
 
-Program Planner uses the same program-builder logic as [Effective Log](https://effective-log.vercel.app), but with no weights and no logging. You put exercises on days, give each set an RIR (reps in reserve), and the planner adds up effective reps per muscle per day and per week. Colors show whether each muscle lands in its range.
+Mesocycle Planner uses the same program-builder logic as [Effective Log](https://effective-log.vercel.app), but with no weights and no logging. You put exercises on days, give each set an RIR (reps in reserve), and the planner adds up effective reps per muscle per day and per week. Colors show whether each muscle lands in its range.
 
 Live: **https://mesocycleplanner.vercel.app**
 
@@ -45,7 +45,8 @@ Because of the half credit, the per-muscle numbers add up to more than the sessi
 
 ## Features
 
-- **Effective reps switch.** Turn **Effective reps** off in the header to plan in sets only: no RIR buttons, each exercise gets a − / + set counter, and every set counts. Muscles are then scored on **10–16 sets a week**, and more than 10 sets for one muscle in a day is flagged. Your RIRs are kept, so switching back restores them.
+- **Effective reps switch.** Turn **Effective reps** off in the header to plan in sets only: no RIR buttons, each exercise gets a − / + set counter, and every set counts. Muscles are then scored on a weekly sets range, **10–16** by default and changeable per muscle under **Set ranges**, and more than 10 sets for one muscle in a day is flagged. Your RIRs are kept, so switching back restores them.
+- **How this page works.** A collapsible explainer at the bottom of the page.
 - **Print / PDF.** Prints a clean sheet with one page per week: each training day's exercises and sets, plus a per-muscle table. Choose **Save as PDF** in the print dialog. Cmd+P gives the same sheet.
 - **Two weeks.** Week 1 and Week 2, Monday to Sunday, with no dates and no calendar. Week 2 stays out of the summaries until something is planned in it.
 - **Exercises.** Choose from 45 built-in exercises (the Effective Log library), with search, a muscle filter and multi-select. You can make your own exercises with their own "Also works ½" muscles.
@@ -92,3 +93,7 @@ git add index.html && git commit -m "…" && git push
 ---
 
 © 2026 Vladimir Brusov
+
+## License
+
+© 2026 Vladimir Brusov · [vladimirbrusov83@gmail.com](mailto:vladimirbrusov83@gmail.com). Licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): free to share and adapt with credit, not for commercial use. See `LICENSE`.
