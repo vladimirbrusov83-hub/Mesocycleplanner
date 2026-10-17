@@ -78,6 +78,23 @@ button{font:inherit;color:inherit}
 .pill.plus:hover{border-color:var(--accent);color:var(--accent)}
 .eer{margin-left:auto;font:700 12px var(--body);color:var(--ink-dim);white-space:nowrap;font-variant-numeric:tabular-nums}
 .eer b{color:var(--accent);font-size:14px}
+.etop{display:flex;gap:6px;align-items:flex-start}
+.etop .ehead{flex:1;min-width:0}
+.etop .eer{margin-left:0;padding-top:1px}
+.srows{margin-top:6px;display:flex;flex-direction:column;gap:3px}
+.shint{display:flex;gap:6px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-faint)}
+.shint span:first-child{width:16px;text-align:center}
+.srow{display:flex;align-items:center;gap:6px}
+.sn{width:16px;text-align:center;font-size:12px;font-weight:700;color:var(--ink-dim);flex:none}
+.srow .seg{display:flex;gap:3px;flex:1;min-width:0}
+.srow .seg button{flex:1;min-width:0;height:30px;border-radius:7px;border:1px solid var(--line-2);background:var(--panel);font:700 13px var(--body);cursor:pointer;padding:0}
+.srow .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.srow .seg button:focus-visible,.sx:focus-visible,.addset:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sx{flex:none;width:22px;height:30px;border:0;background:transparent;color:var(--ink-faint);font-size:17px;cursor:pointer;border-radius:6px;padding:0}
+.sx:hover{color:var(--bad)}
+.addset{width:100%;margin-top:5px;border:1px dashed var(--line-2);background:transparent;border-radius:7px;min-height:30px;font:600 12.5px var(--body);color:var(--ink-dim);cursor:pointer}
+.addset:hover{border-color:var(--accent);color:var(--accent)}
+@media (max-width:560px){.srow .seg button{height:36px;font-size:14px}.sx{height:36px;width:30px}.addset{min-height:36px}}
 .edit{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;display:flex;flex-direction:column;gap:6px}
 .lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-dim)}
 .rirrow{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
@@ -170,7 +187,7 @@ const MAX_RIR = 4;            // above this a set is not training
 const HALF = 0.5;             // "Also works ½" credit
 const WEEK_FLOOR = 5, WEEK_LOW = 10, WEEK_HIGH = 16;
 const SESSION_LOW = 20, SESSION_HIGH = 40, SESSION_SETS_MAX = 10;
-const DEFAULT_SETS = 3, DEFAULT_RIR = 2;
+const DEFAULT_SETS = 1, DEFAULT_RIR = 2;
 
 const BASE_MUSCLES = ["Chest","Back","Front delts","Side delts","Rear delts","Biceps","Triceps",
   "Quads","Hamstrings","Glutes","Calves","Core","Other"];
@@ -300,18 +317,8 @@ function renderEditor(){
   const last = open.i === day.ex.length - 1;
   $("dlg").innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-label="Edit ${esc(ex.name)}">
     <div class="shead"><h3>${esc(ex.name)}<button class="x" data-act="close" aria-label="Close">×</button></h3>
-      <div class="emus">Week ${open.w + 1} · ${WD[open.d]} · ${ex.sets.length} sets · <b style="color:var(--accent)">${er}</b> effective reps</div></div>
+      <div class="emus">Week ${open.w + 1} · ${WD[open.d]} · ${ex.sets.length} set${ex.sets.length === 1 ? "" : "s"} · <b style="color:var(--accent)">${er}</b> effective reps</div></div>
     <div class="sbody"><div class="form">
-      <div>
-        <div class="lbl">Sets · RIR (reps in reserve)</div>
-        ${ex.sets.map((r, s) => `<div class="rirrow" style="margin-top:6px">
-          <span style="width:46px;font-size:13px;font-weight:600">Set ${s + 1}</span>
-          ${[0,1,2,3,4].map(v => `<button class="pill${r === v ? " sel" : ""}" data-act="setrir" data-s="${s}" data-r="${v}" aria-label="Set ${s + 1} RIR ${v}">${v}</button>`).join("")}
-          <span class="eer">${erOf(r)} ER</span>
-          <button class="pill" style="color:var(--bad)" data-act="rmset" data-s="${s}" aria-label="Remove set ${s + 1}">×</button>
-        </div>`).join("")}
-        <button class="add" style="width:100%;margin-top:8px" data-act="edaddset">+ Add set</button>
-      </div>
       <div><div class="lbl">Main muscle</div>
         <select class="inp" data-act="muscle">${muscleOptions(ex.muscle)}</select>
         ${groupAdder("edgroup")}</div>
@@ -363,30 +370,26 @@ function renderDay(day, w, d){
 
 function renderEx(ex, w, d, i){
   const er = ex.sets.reduce((s, r) => s + erOf(r), 0);
-  const on = isOpen(w, d, i) && !editing;
   const helpers = credits(ex).slice(1).map(([m]) => m);
-  let html = `<div class="ex${on ? " open" : ""}">
-    <button class="ehead" data-act="toggle" data-w="${w}" data-d="${d}" data-i="${i}" aria-haspopup="dialog">
-      <div class="ename">${esc(ex.name)}</div>
-      <div class="emus">${esc(ex.muscle)}${helpers.length ? ` <i>+ ½ ${helpers.map(esc).join(", ")}</i>` : ""}</div>
-    </button>
-    <div class="sets">
-      ${ex.sets.map((r, s) => `<button class="pill${on && selSet === s ? " sel" : ""}" data-act="set" data-w="${w}" data-d="${d}" data-i="${i}" data-s="${s}" aria-label="Set ${s + 1}, RIR ${r}">${r}</button>`).join("")}
-      <button class="pill plus" data-act="addset" data-w="${w}" data-d="${d}" data-i="${i}" aria-label="Add a set to ${esc(ex.name)}">+</button>
+  const at = `data-w="${w}" data-d="${d}" data-i="${i}"`;
+  return `<div class="ex">
+    <div class="etop">
+      <button class="ehead" data-act="toggle" ${at} aria-haspopup="dialog">
+        <div class="ename">${esc(ex.name)}</div>
+        <div class="emus">${esc(ex.muscle)}${helpers.length ? ` <i>+ ½ ${helpers.map(esc).join(", ")}</i>` : ""}</div>
+      </button>
       <span class="eer"><b>${er}</b> ER</span>
-    </div>`;
-  if (on && selSet !== null && ex.sets[selSet] !== undefined) {
-    const s = selSet;
-    html += `<div class="edit">
-      <div class="lbl">Set ${s + 1} · RIR</div>
-      <div class="rirrow">
-        ${[0,1,2,3,4].map(r => `<button class="pill${ex.sets[s] === r ? " sel" : ""}" data-act="rir" data-r="${r}">${r}</button>`).join("")}
-        <button class="pill" style="color:var(--bad)" data-act="delset" aria-label="Remove set ${s + 1}">×</button>
-      </div>
-      ${ex.sets.length > 1 ? `<button class="btn" style="min-height:28px;padding:2px 8px;font-size:12px;align-self:flex-start" data-act="allrir">All sets RIR ${ex.sets[s]}</button>` : ""}
-    </div>`;
-  }
-  return html + `</div>`;
+    </div>
+    <div class="srows" role="group" aria-label="Sets of ${esc(ex.name)}">
+      <div class="shint"><span>Set</span><span>RIR</span></div>
+      ${ex.sets.map((r, s) => `<div class="srow">
+        <span class="sn">${s + 1}</span>
+        <div class="seg">${[0,1,2,3,4].map(v => `<button class="${v === r ? "on" : ""}" data-act="setrir" ${at} data-s="${s}" data-r="${v}" aria-label="Set ${s + 1} RIR ${v}" aria-pressed="${v === r}">${v}</button>`).join("")}</div>
+        <button class="sx" data-act="rmset" ${at} data-s="${s}" aria-label="Remove set ${s + 1}">×</button>
+      </div>`).join("")}
+    </div>
+    <button class="addset" data-act="addset" ${at}>+ Add set</button>
+  </div>`;
 }
 
 function renderWeekSummary(week){
@@ -467,7 +470,7 @@ function renderPicker(){
     </div>
     <div class="sfoot">
       <button class="btn" data-act="close">Cancel</button>
-      <button class="btn pri" data-act="addchosen" ${p.chosen.length ? "" : "disabled"}>Add ${p.chosen.length || ""} · ${DEFAULT_SETS} sets @ RIR ${DEFAULT_RIR}</button>
+      <button class="btn pri" data-act="addchosen" ${p.chosen.length ? "" : "disabled"}>Add ${p.chosen.length || ""} · ${DEFAULT_SETS} set @ RIR ${DEFAULT_RIR}</button>
     </div>
   </div></div>`;
   const inp = $("pq");
@@ -677,28 +680,19 @@ document.addEventListener("click", e => {
     }
     case "toggle": open = { w, d, i }; selSet = null; editing = true; render(); renderEditor(); return;
     case "done": closeDlg(); return;
-    case "set": {
-      const s = +b.dataset.s; editing = false;
-      if (isOpen(w, d, i) && selSet === s) selSet = null; else { open = { w, d, i }; selSet = s; }
-      render(); return;
-    }
     case "addset": {
       const ex = S.weeks[w][d].ex[i];
       ex.sets.push(ex.sets.length ? ex.sets[ex.sets.length - 1] : DEFAULT_RIR);
       render(); return;
     }
-    case "rir": cur.sets[selSet] = +b.dataset.r; render(); return;
-    case "setrir": cur.sets[+b.dataset.s] = +b.dataset.r; render(); return;
-    case "rmset":
-      cur.sets.splice(+b.dataset.s, 1);
-      if (!cur.sets.length) { S.weeks[open.w][open.d].ex.splice(open.i, 1); editing = false; $("dlg").innerHTML = ""; open = null; }
+    case "setrir": S.weeks[w][d].ex[i].sets[+b.dataset.s] = +b.dataset.r; render(); return;
+    case "rmset": {
+      const ex = S.weeks[w][d].ex[i];
+      if (ex.sets.length === 1 && !confirm(`Remove ${ex.name}? That was its only set.`)) return;
+      ex.sets.splice(+b.dataset.s, 1);
+      if (!ex.sets.length) S.weeks[w][d].ex.splice(i, 1);
       render(); return;
-    case "edaddset": cur.sets.push(cur.sets.length ? cur.sets[cur.sets.length - 1] : DEFAULT_RIR); render(); return;
-    case "allrir": cur.sets = cur.sets.map(() => cur.sets[selSet]); render(); return;
-    case "delset":
-      cur.sets.splice(selSet, 1);
-      if (!cur.sets.length) { S.weeks[open.w][open.d].ex.splice(open.i, 1); open = null; }
-      selSet = null; render(); return;
+    }
     case "also": {
       const m = b.dataset.m, a = cur.also || [];
       cur.also = a.includes(m) ? a.filter(x => x !== m) : [...a, m];
