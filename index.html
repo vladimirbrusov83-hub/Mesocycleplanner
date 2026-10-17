@@ -129,6 +129,7 @@ button.bnone:hover{color:var(--accent)}
 .eer b{color:var(--accent);font-size:14px}
 .etop{display:flex;gap:4px;align-items:flex-start}
 .ex{cursor:pointer}
+.ex .srows,.ex .mus{cursor:default}
 .car{width:18px;height:18px;vertical-align:-4px;margin-right:4px;fill:none;stroke:var(--ink-dim);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
 .exopen .car{transform:rotate(90deg);stroke:var(--accent)}
 .ex:hover .car{stroke:var(--accent)}
@@ -965,7 +966,8 @@ const clone = o => JSON.parse(JSON.stringify(o));
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
   const card = e.target.closest(".ex[data-exid]");
-  if (card && !e.target.closest("button, input, select, a")) {
+  // the set rows and muscle chips are a dead zone: a near-miss on a number must not fold the card
+  if (card && !e.target.closest("button, input, select, a, .srows, .mus")) {
     const id = card.dataset.exid;
     expanded.has(id) ? expanded.delete(id) : expanded.add(id);
     render(); return;
