@@ -97,7 +97,7 @@ button{font:inherit;color:inherit}
 
 .ex{background:var(--panel-2);border-radius:9px;padding:6px 7px;min-width:0}
 .ex.open{outline:1px solid var(--line-2)}
-.ehead{display:block;width:100%;text-align:left;border:0;background:transparent;padding:0;cursor:pointer;border-radius:5px}
+.ehead{display:block;width:100%;color:inherit;text-align:left;border:0;background:transparent;padding:0;cursor:pointer;border-radius:5px}
 .ename{font-weight:600;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
 .emus{font-size:11.5px;color:var(--ink-dim);line-height:1.3}
 .emus i{font-style:normal;color:var(--ink-faint)}
@@ -108,7 +108,20 @@ button{font:inherit;color:inherit}
 .pill.plus:hover{border-color:var(--accent);color:var(--accent)}
 .eer{margin-left:auto;font:700 12px var(--body);color:var(--ink-dim);white-space:nowrap;font-variant-numeric:tabular-nums}
 .eer b{color:var(--accent);font-size:14px}
-.etop{display:flex;gap:6px;align-items:flex-start}
+.etop{display:flex;gap:4px;align-items:flex-start}
+.car{display:inline-block;width:12px;color:var(--ink-faint);font-size:11px}
+.ex:not(.exopen){padding:5px 7px}
+.ex:not(.exopen) .emus{padding-left:12px;font-variant-numeric:tabular-nums}
+.eedit{flex:none;border:0;background:transparent;color:var(--ink-faint);cursor:pointer;font-size:14px;width:24px;height:24px;border-radius:6px;padding:0}
+.eedit:hover{color:var(--accent);background:var(--panel)}
+.eedit:focus-visible,.mline:focus-visible,.wtoggle:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mline{display:flex;flex-wrap:wrap;gap:3px 8px;border:0;background:transparent;text-align:left;padding:4px 2px;cursor:pointer;font:600 11.5px var(--body);font-variant-numeric:tabular-nums;border-radius:6px;width:100%}
+.mline:hover{background:var(--panel-2)}
+.mline em{font-style:normal;color:var(--ink-faint);margin-left:auto;font-weight:600}
+.mline.open em{margin-left:0}
+.wtoggle{display:block;width:100%;text-align:left;margin-top:8px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;font:600 13px var(--body);color:var(--ink-dim);cursor:pointer}
+.wtoggle:hover{color:var(--accent);border-color:var(--line-2)}
+.wtoggle.in{border:0;padding:0 0 6px;margin:0;background:transparent;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
 .etop .ehead{flex:1;min-width:0}
 .etop .eer{margin-left:0;padding-top:1px}
 .srows{margin-top:6px;display:flex;flex-direction:column;gap:3px}
@@ -212,6 +225,8 @@ tr:last-child td{border-bottom:0}
   <div class="top">
     <div class="logo"><div class="mark">P</div><div><b>Program Planner</b><small>Sets · RIR · effective reps</small></div></div>
     <div class="acts">
+      <button class="btn" data-act="collapse">Collapse all</button>
+      <button class="btn" data-act="expand">Expand all</button>
       <button class="btn" data-act="openlib">Exercises & muscles</button>
       <button class="btn" data-act="copyweek">Copy week 1 → 2</button>
       <button class="btn" data-act="export">Copy as text</button>
@@ -341,7 +356,9 @@ let picker = null;      // {w,d, q, group, chosen:Set, creating, form}
 let addingGroup = null;  // which form shows the "new muscle group" box
 let form = null;        // new/edit exercise form: {from:"pick"|"lib", orig, name, muscle, also}
 let libv = null;        // library sheet: {q, group}
-let editing = false;    // exercise editor sheet is open (on `open`)
+let editing = false;
+const expanded = new Set();   // exercise ids showing their set rows (new ones start open)
+const shown = new Set();      // "w,d" day tables and "w" week details that are opened    // exercise editor sheet is open (on `open`)
 
 const library = () => [...PRESETS, ...S.custom].sort((a, b) =>
   mRank(a.muscle) - mRank(b.muscle) || a.name.localeCompare(b.name));
@@ -408,7 +425,10 @@ function renderDay(day, w, d){
     </div>
     ${day.ex.map((ex, i) => renderEx(ex, w, d, i)).join("")}
     <button class="add" data-act="pick" data-w="${w}" data-d="${d}">+ Exercise</button>
-    ${rows.length ? `<table class="dtab"><thead><tr><th>Muscle</th><th>Sets</th><th>ER</th></tr></thead><tbody>
+    ${rows.length && !shown.has(w + "," + d) ? `<button class="mline" data-act="show" data-k="${w},${d}" aria-expanded="false" title="Show the table">
+      ${rows.map(([m, o]) => `<span class="b-${sessionBand(o.er)}">${esc(m)} ${fmt(o.er)}</span>`).join("")}
+      <em>${sets} set${sets === 1 ? "" : "s"} ▸</em></button>` : ""}
+    ${rows.length && shown.has(w + "," + d) ? `<button class="mline open" data-act="show" data-k="${w},${d}" aria-expanded="true"><em>Effective reps by muscle ▾</em></button><table class="dtab"><thead><tr><th>Muscle</th><th>Sets</th><th>ER</th></tr></thead><tbody>
       ${rows.map(([m, o]) => {
         const b = sessionBand(o.er);
         const many = o.sets > SESSION_SETS_MAX;
@@ -422,15 +442,21 @@ function renderEx(ex, w, d, i){
   const er = ex.sets.reduce((s, r) => s + erOf(r), 0);
   const helpers = credits(ex).slice(1).map(([m]) => m);
   const at = `data-w="${w}" data-d="${d}" data-i="${i}"`;
-  return `<div class="ex">
+  const open = expanded.has(ex.id);
+  const summary = ex.sets.length
+    ? `${ex.sets.length} set${ex.sets.length === 1 ? "" : "s"} · RIR ${ex.sets.every(r => r === ex.sets[0]) ? rirLabel(ex.sets[0]) : ex.sets.map(rirLabel).join(" ")}`
+    : "no sets";
+  return `<div class="ex${open ? " exopen" : ""}">
     <div class="etop">
-      <button class="ehead" data-act="toggle" ${at} aria-haspopup="dialog">
-        <div class="ename">${esc(ex.name)}</div>
-        <div class="emus">${esc(ex.muscle)}${helpers.length ? ` <i>+ ½ ${helpers.map(esc).join(", ")}</i>` : ""}</div>
+      <button class="ehead" data-act="exp" data-id="${ex.id}" aria-expanded="${open}">
+        <div class="ename"><span class="car" aria-hidden="true">${open ? "▾" : "▸"}</span>${esc(ex.name)}</div>
+        ${open ? `<div class="emus">${esc(ex.muscle)}${helpers.length ? ` <i>+ ½ ${helpers.map(esc).join(", ")}</i>` : ""}</div>`
+               : `<div class="emus">${summary}</div>`}
       </button>
       <span class="eer"><b>${er}</b> ER</span>
+      <button class="eedit" data-act="toggle" ${at} aria-label="Edit ${esc(ex.name)}: muscles, order, remove" title="Muscles, order, remove">✎</button>
     </div>
-    <div class="srows" role="group" aria-label="Sets of ${esc(ex.name)}">
+    ${open ? `<div class="srows" role="group" aria-label="Sets of ${esc(ex.name)}">
       <div class="shint"><span>Set</span><span>RIR</span></div>
       ${ex.sets.map((r, s) => `<div class="srow">
         <span class="sn">${s + 1}</span>
@@ -438,7 +464,7 @@ function renderEx(ex, w, d, i){
         <button class="sx" data-act="rmset" ${at} data-s="${s}" aria-label="Remove set ${s + 1}">×</button>
       </div>`).join("")}
     </div>
-    <button class="addset" data-act="addset" ${at}>+ Add set</button>
+    <button class="addset" data-act="addset" ${at}>+ Add set</button>` : ""}
   </div>`;
 }
 
@@ -448,8 +474,10 @@ function renderWeekSummary(week){
   const rows = byMuscle(all);
   const freq = m => week.filter(d => byMuscle(d.ex).some(([mm, o]) => mm === m && o.sets >= 1)).length;
   const missing = muscles().filter(m => m !== "Other" && m !== "Core" && !rows.some(([mm]) => mm === m));
+  const w = S.weeks.indexOf(week), k = String(w);
+  if (!shown.has(k)) return `<button class="wtoggle" data-act="show" data-k="${k}" aria-expanded="false">▸ Week ${w + 1} details: sets, ER and days per muscle</button>`;
   return `<div class="wsum">
-    <div class="lbl" style="margin-bottom:6px">Sets per muscle this week</div>
+    <button class="wtoggle in" data-act="show" data-k="${k}" aria-expanded="true">▾ Sets per muscle this week</button>
     <div class="wgrid">${rows.map(([m, o]) => {
       const b = weekBand(o.sets);
       return `<div class="mcard b-${b}"><span>${esc(m)}</span><b>${fmt(o.sets)}</b>
@@ -874,7 +902,7 @@ document.addEventListener("click", e => {
       const lib = library(), day = S.weeks[picker.w][picker.d];
       for (const n of picker.chosen) {
         const x = lib.find(e => e.name === n);
-        if (x) day.ex.push({ id: uid(), name: x.name, muscle: x.muscle, also: [...x.also], sets: Array(DEFAULT_SETS).fill(DEFAULT_RIR) });
+        if (x) { const id = uid(); expanded.add(id); day.ex.push({ id, name: x.name, muscle: x.muscle, also: [...x.also], sets: Array(DEFAULT_SETS).fill(DEFAULT_RIR) }); }
       }
       closeDlg(); render(); return;
     }
@@ -910,6 +938,10 @@ document.addEventListener("click", e => {
       else if (sel.length < MAX_LINES) sel.push(m);
       save(); renderChart(); return;
     }
+    case "exp": { const id = b.dataset.id; expanded.has(id) ? expanded.delete(id) : expanded.add(id); render(); return; }
+    case "show": { const k = b.dataset.k; shown.has(k) ? shown.delete(k) : shown.add(k); render(); return; }
+    case "collapse": expanded.clear(); shown.clear(); render(); return;
+    case "expand": S.weeks.flat().forEach(day => day.ex.forEach(x => expanded.add(x.id))); render(); return;
     case "daymenu": openDayMenu(w, d); return;
     case "clearday1": {
       const day = S.weeks[w][d];
