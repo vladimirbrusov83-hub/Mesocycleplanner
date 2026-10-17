@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="color-scheme" content="light">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f2ee">
 <title>Program Planner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,8 +15,6 @@
   --line:#e2ddd5;--line-2:#cfc8bd;
   --accent:#e2560c;--accent-soft:#fbe3d4;
   --good:#15803d;--warn:#b45309;--bad:#dc2626;
-  --zone:rgba(21,128,61,.10);--zone-line:rgba(21,128,61,.45);
-  --s0:#b5400a;--s1:#e2560c;--s2:#f3a072;
   --display:"Barlow Condensed","Arial Narrow",sans-serif;
   --body:"Barlow",system-ui,sans-serif;
   color-scheme:light;
@@ -24,1066 +22,602 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+button{font:inherit;color:inherit}
+.wrap{max-width:1500px;margin:0 auto;padding:12px 16px 60px}
 
-/* Shell */
-.topbar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex:none}
-.logo{display:flex;align-items:center;gap:8px;flex:none}
+/* Top bar */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 0 10px}
+.logo{display:flex;align-items:center;gap:9px}
 .logo .mark{width:28px;height:28px;border-radius:7px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font:800 17px var(--display)}
 .logo b{display:block;font:800 20px/1 var(--display);text-transform:uppercase;letter-spacing:.4px}
 .logo small{display:block;font:700 10px/1.2 var(--display);text-transform:uppercase;letter-spacing:1.4px;color:var(--accent)}
-.calnav{display:none;flex:1;align-items:center;justify-content:center;gap:8px}
-.navbtn{border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:7px;padding:4px 12px;font:400 19px/1 var(--body);cursor:pointer;min-height:32px}
-.navbtn:hover{background:var(--panel-3)}
-.todaybtn{border:1px solid var(--line);background:var(--panel-2);color:var(--ink-dim);border-radius:7px;padding:6px 12px;font:600 13px var(--body);cursor:pointer;min-height:32px}
-.todaybtn:hover{color:var(--ink)}
-.monthlbl{font:700 24px/1 var(--display);min-width:180px;text-align:center;text-transform:uppercase;letter-spacing:.4px}
-.tright{margin-left:auto;font-size:12px;color:var(--ink-faint);white-space:nowrap}
-.side{padding:14px 16px 64px;max-width:760px;margin:0 auto}
-.main{display:none}
-.desk-only{display:none}
+.acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--line-2);background:var(--panel);color:var(--ink);border-radius:9px;font:600 13px var(--body);padding:7px 12px;cursor:pointer;min-height:36px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{color:#fff;filter:brightness(1.05)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.chip:focus-visible,.pill:focus-visible,.add:focus-visible,.ehead:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.rule{font-size:12.5px;color:var(--ink-dim);margin:0 0 6px}
+.rule b{color:var(--ink)}
 
-.tabs{display:flex;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin-bottom:14px}
-.tabs button{flex:1;border:0;background:transparent;color:var(--ink-dim);font:700 15px var(--display);text-transform:uppercase;letter-spacing:.6px;padding:8px 4px;border-radius:7px;cursor:pointer;min-height:38px}
-.tabs button[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+/* Week */
+.week{margin-top:14px}
+.whead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.whead h2{font:800 24px/1 var(--display);text-transform:uppercase;letter-spacing:.4px;margin:0}
+.whead span{font-size:13px;color:var(--ink-dim);font-variant-numeric:tabular-nums}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:start}
+@media (max-width:1099px){.days{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+@media (max-width:560px){
+  .days{grid-template-columns:1fr;gap:6px}
+  .day.rest{flex-direction:row;align-items:center;padding:6px 8px}
+  .day.rest .dhead{flex:1;min-width:0}
+  .day.rest .add{min-height:32px;padding:0 12px}
+}
 
-h2{font-family:var(--display);font-weight:700;font-size:21px;text-transform:uppercase;letter-spacing:.6px;margin:0 0 4px}
-.sub{color:var(--ink-dim);font-size:14px;margin:0 0 14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-.controls{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:16px}
-.field label,.lbl{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-dim);margin-bottom:6px}
-.seg{display:flex;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
-.seg button{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:600 15px var(--body);padding:8px 4px;border-radius:7px;cursor:pointer;min-height:38px}
-.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
-.num{display:flex;align-items:center;gap:6px}
-.num button{width:38px;height:38px;border-radius:9px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink);font:700 18px var(--body);cursor:pointer;flex:none}
-.num input,.dinput{width:100%;min-width:0;height:38px;text-align:center;border:1px solid var(--line-2);border-radius:9px;background:var(--panel);color:var(--ink);font:700 17px var(--body)}
-.dinput{font:600 15px var(--body);padding:0 10px}
-.custom{margin-top:6px;display:none}
-.custom.on{display:flex}
-.chart-wrap{position:relative}
-svg text{font-family:var(--body)}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:7px 9px;border-radius:8px;line-height:1.35;opacity:0;transition:opacity .1s;white-space:nowrap;z-index:5}
-.tip b{font-weight:700}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-dim);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
-td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-th:first-child,td:first-child{text-align:left;white-space:nowrap}
-.tbl{overflow-x:auto;margin-top:10px}
-.long,.hide-s{display:none}
-.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:0}
-.note{font-size:13px;color:var(--ink-dim);margin:10px 0 0}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
-.btn{border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink);border-radius:10px;font:600 14px var(--body);padding:9px 14px;cursor:pointer;min-height:40px}
-.btn:hover{border-color:var(--ink-faint)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.danger{color:var(--bad)}
-
-/* Week panel */
-.wknav{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.wknav .mid{flex:1;min-width:0;text-align:center}
-.wknav .mid b{display:block;font:800 22px/1.1 var(--display);text-transform:uppercase;letter-spacing:.4px}
-.wknav .mid small{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--accent)}
-.weektot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;padding:12px 14px;background:var(--panel-2);border-radius:11px}
-.weektot div{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-dim)}
-.weektot b{display:block;font-family:var(--display);font-size:26px;font-weight:800;color:var(--ink);letter-spacing:.3px;line-height:1.1}
-.weektot .er b{color:var(--accent)}
-.alerts{margin:10px 0 0;padding:0;list-style:none;font-size:13px}
-.alerts li{padding:6px 10px;border-radius:8px;background:var(--accent-soft);margin-bottom:6px}
-.hint{font-size:12.5px;color:var(--ink-faint);margin:10px 0 0}
-.tpls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.tpl{text-align:left;border:1px solid var(--line-2);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer;font:inherit;min-width:0}
-.tpl:hover{border-color:var(--accent)}
-.tpl:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.tpl b{display:block;font:800 18px/1.1 var(--display);text-transform:uppercase;letter-spacing:.3px}
-.tpl span{display:block;font-size:12px;color:var(--ink-dim);margin-top:3px;font-variant-numeric:tabular-nums}
-.sec{margin-top:18px}
-
-/* Mobile week list */
-.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:12px}
-.day{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .day.rest{background:transparent;border-style:dashed}
-.day.today{border-color:var(--accent)}
-.dhead{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-.dname{font-family:var(--display);font-weight:800;font-size:20px;text-transform:uppercase;line-height:1}
-.dname small{font-size:14px;color:var(--ink-dim);margin-left:4px}
+.dhead{display:flex;align-items:center;gap:6px}
+.dname{font:800 19px/1 var(--display);text-transform:uppercase;letter-spacing:.3px;flex:none}
 .rest .dname{color:var(--ink-faint)}
-.der{font-family:var(--display);font-weight:800;font-size:22px;color:var(--accent);line-height:1;white-space:nowrap}
-.der small{font-size:12px;font-weight:700;margin-left:2px;letter-spacing:.4px}
-.dsum{font-size:12px;color:var(--ink-dim);font-variant-numeric:tabular-nums;margin-top:-2px}
-.loadbar{height:5px;border-radius:3px;background:var(--panel-3);overflow:hidden;margin-bottom:2px}
-.loadbar i{display:block;height:100%;background:var(--accent);border-radius:3px}
-.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;text-align:left;border:1px solid transparent;background:var(--panel-2);border-radius:9px;padding:7px 8px;cursor:pointer;color:var(--ink);font:inherit;min-height:46px}
-.entry:hover{border-color:var(--line-2)}
-.entry:focus-visible,.add:focus-visible,.blk:focus-visible,.cadd:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.ename{font-weight:600;font-size:14px;line-height:1.2;min-width:0;overflow-wrap:anywhere}
-.ename small{display:block;font-weight:500;font-size:11.5px;color:var(--ink-dim);font-variant-numeric:tabular-nums}
-.flag{color:var(--warn);font-weight:600}
-.eer{font-weight:700;font-size:16px;text-align:right;line-height:1;font-variant-numeric:tabular-nums}
-.eer small{display:block;font-size:10px;font-weight:600;color:var(--ink-dim);margin-top:2px}
-.add{border:1px dashed var(--line-2);background:transparent;color:var(--ink-dim);border-radius:9px;min-height:40px;font:600 14px var(--body);cursor:pointer;margin-top:auto}
+.dlabel{flex:1;min-width:0;border:0;border-bottom:1px dashed transparent;background:transparent;font:600 13px var(--body);color:var(--ink-dim);padding:2px 0}
+.dlabel:hover,.dlabel:focus{border-bottom-color:var(--line-2);outline:none;color:var(--ink)}
+.dmenu{border:0;background:transparent;color:var(--ink-faint);cursor:pointer;font-size:18px;line-height:1;padding:2px 4px;border-radius:6px}
+.dmenu:hover{color:var(--accent);background:var(--panel-2)}
+
+.ex{background:var(--panel-2);border-radius:9px;padding:6px 7px;min-width:0}
+.ex.open{outline:1px solid var(--line-2)}
+.ehead{display:block;width:100%;text-align:left;border:0;background:transparent;padding:0;cursor:pointer;border-radius:5px}
+.ename{font-weight:600;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.emus{font-size:11.5px;color:var(--ink-dim);line-height:1.3}
+.emus i{font-style:normal;color:var(--ink-faint)}
+.sets{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;align-items:center}
+.pill{min-width:30px;height:28px;border-radius:7px;border:1px solid var(--line-2);background:var(--panel);font:700 13px var(--body);cursor:pointer;padding:0 5px;font-variant-numeric:tabular-nums}
+.pill.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.pill.plus{border-style:dashed;color:var(--ink-dim);font-weight:600}
+.pill.plus:hover{border-color:var(--accent);color:var(--accent)}
+.eer{margin-left:auto;font:700 12px var(--body);color:var(--ink-dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.eer b{color:var(--accent);font-size:14px}
+.edit{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;display:flex;flex-direction:column;gap:6px}
+.lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-dim)}
+.rirrow{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{min-height:28px;border-radius:99px;border:1px solid var(--line-2);background:var(--panel);font:600 12px var(--body);padding:0 9px;cursor:pointer;color:var(--ink-dim)}
+.chip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.chip:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:4px;flex-wrap:wrap}
+.row .btn{min-height:30px;padding:4px 9px;font-size:12px}
+.btn.danger{color:var(--bad)}
+.add{border:1px dashed var(--line-2);background:transparent;color:var(--ink-dim);border-radius:9px;min-height:36px;font:600 13px var(--body);cursor:pointer}
 .add:hover{border-color:var(--accent);color:var(--accent)}
 
-/* Matrix */
-.matrix th,.matrix td{text-align:center;padding:6px 2px}
-.matrix th:first-child,.matrix td:first-child{text-align:left;padding-left:4px}
-.matrix th:last-child,.matrix td:last-child{text-align:right;padding-right:4px}
-.matrix td.c{font-weight:600;border-left:2px solid var(--panel)}
-.matrix td.c.z{color:var(--ink-faint);font-weight:400}
-.matrix .mcell{font-weight:600}
-.matrix .mcell small{display:block;font-weight:500;font-size:11px;color:var(--ink-dim)}
-.matrix tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--line-2)}
-.status{font-size:12px;font-weight:600;white-space:nowrap}
-.status.in{color:var(--good)}.status.low,.status.above{color:var(--warn)}.status.below{color:var(--bad)}
+/* Muscle tables */
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-faint);font-weight:700;text-align:right;padding:3px 2px;border-bottom:1px solid var(--line)}
+td{text-align:right;padding:3px 2px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+.b-in{color:var(--good);font-weight:700}.b-low,.b-above{color:var(--warn);font-weight:700}.b-below{color:var(--bad);font-weight:700}
+.dtab{margin-top:2px}
+.wsum{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.wsum table{font-size:13.5px}
+.wsum td,.wsum th{padding:5px 4px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.mcard{border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--panel)}
+.mcard b{display:block;font:800 22px/1 var(--display)}
+.mcard span{font-size:12px;color:var(--ink-dim)}
+.mcard small{display:block;font-size:11px;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+.mcard.b-in{border-color:rgba(21,128,61,.45)}.mcard.b-in b{color:var(--good)}
+.mcard.b-low b,.mcard.b-above b{color:var(--warn)}
+.mcard.b-below{border-color:rgba(220,38,38,.35)}.mcard.b-below b{color:var(--bad)}
+.legend{font-size:12px;color:var(--ink-faint);margin:8px 0 0}
 
-/* Full calendar (laptop) */
-.dheads{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--line);background:var(--panel);flex:none}
-.dheads div{text-align:center;font-size:11px;font-weight:700;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.7px;padding:7px 0;border-right:1px solid var(--line)}
-.dheads div:last-child{border-right:0}
-.calscroll{flex:1;overflow-y:auto;overflow-x:hidden;position:relative}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.cell{background:var(--panel);border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:132px;padding:4px 5px 8px;display:flex;flex-direction:column;gap:3px;min-width:0;cursor:pointer;position:relative}
-.cell:nth-child(7n){border-right:0}
-.cell.alt{background:var(--panel-2)}
-.cell.sel{background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
-.cell.sel::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--accent)}
-.cell.drop{outline:2px dashed var(--accent);outline-offset:-3px}
-.chead{display:flex;align-items:center;gap:4px;min-height:26px}
-.cnum{font:700 14px/1 var(--display);color:var(--ink-dim);min-width:24px;height:24px;padding:0 4px;display:flex;align-items:center;justify-content:center;border-radius:12px;white-space:nowrap}
-.cell.first .cnum{color:var(--ink);text-transform:uppercase}
-.cell.past .cnum{opacity:.45}
-.cell.today .cnum{background:var(--accent);color:#fff;opacity:1}
-.cer{margin-left:auto;font:800 15px/1 var(--display);color:var(--accent);white-space:nowrap}
-.cer small{font-size:10px;margin-left:1px}
-.cadd{border:0;background:transparent;color:var(--ink-faint);font:300 24px/1 var(--body);cursor:pointer;padding:0 4px;border-radius:6px}
-.cer:empty+.cadd{margin-left:auto}
-.cadd:hover{color:var(--accent)}
-.blk{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:4px 6px;cursor:grab;color:var(--ink);font:inherit;min-width:0}
-.cell.alt .blk{background:var(--panel)}
-.blk:hover{border-color:var(--ink-faint)}
-.bs i{display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--b);margin-right:4px;vertical-align:1px}
-.blk.dragging{opacity:.4}
-.bt{display:flex;justify-content:space-between;gap:4px;font-size:13px;line-height:1.2}
-.bt b{font-weight:600;min-width:0;overflow-wrap:anywhere}
-.bt em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
-.bs{display:block;font-size:11px;color:var(--ink-dim);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
-.bs.flag{color:var(--warn)}
-
-/* Editor */
-dialog{border:0;padding:0;background:transparent;width:calc(100% - 24px);max-width:520px;max-height:calc(100dvh - 24px);color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.5)}
-.sheet{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 16px;display:flex;flex-direction:column;gap:6px}
-.sheet h3{font-family:var(--display);font-weight:800;font-size:24px;text-transform:uppercase;margin:0 0 6px;letter-spacing:.4px}
-.sheet .lbl{margin:8px 0 4px}
-.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.mgrid button{border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink);border-radius:9px;font:600 14px var(--body);min-height:42px;padding:4px;cursor:pointer}
-.mgrid button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.chips button{border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink);border-radius:999px;font:600 13px var(--body);padding:6px 11px;cursor:pointer;min-height:34px}
-.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-.tinput{width:100%;height:40px;border:1px solid var(--line-2);border-radius:9px;background:var(--panel);color:var(--ink);font:600 15px var(--body);padding:0 12px}
-.rirseg button{font-variant-numeric:tabular-nums}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.preview{margin:12px 0 4px;padding:10px 12px;background:var(--accent-soft);border-radius:10px;font-size:14px}
-.preview b{font-size:18px}
-.edbtns{display:flex;gap:8px;margin-top:10px}
-.edbtns .sp{flex:1}
-.daterow{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:8px;align-items:center}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;transition:transform .2s;z-index:10}
-.toast.on{transform:translateX(-50%) translateY(0)}
-details.how{font-size:14px;color:var(--ink-dim)}
-details.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
-details.how p{margin:8px 0}
-
-@media (min-width:1000px){
-  body{overflow:hidden}
-  .app{height:100vh;height:100dvh;display:flex;flex-direction:column}
-  .body{flex:1;display:flex;min-height:0}
-  .side{width:380px;flex:none;max-width:none;margin:0;overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:14px 18px 40px}
-  .side .card{background:transparent;border:0;border-radius:0;padding:0;margin:0 0 18px}
-  .main{display:flex;flex-direction:column;flex:1;min-width:0}
-  .calnav{display:flex}
-  .tright{margin-left:0}
-  .mob-only{display:none!important}
-  .desk-only{display:block}
-}
-@media (max-width:600px){
-  .cal{grid-template-columns:1fr}
-  .day.rest{flex-direction:row;align-items:center;justify-content:space-between;padding:8px 10px}
-  .day.rest .add{margin:0;min-width:96px}
-  .matrix th,.matrix td{padding:6px 1px;font-size:12.5px}
-  .matrix td.c{border-left-width:1px}
-  .mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .tright{display:none}
-  .daterow{grid-template-columns:1fr}
-  dialog{width:100%;max-width:100%;margin:auto 0 0;max-height:92dvh}
-  .sheet{border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
-}
+/* Dialogs */
+.scrim{position:fixed;inset:0;background:rgba(26,24,21,.4);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+@media (min-width:640px){.scrim{align-items:center}}
+.sheet{background:var(--panel);width:100%;max-width:520px;max-height:88vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden}
+@media (min-width:640px){.sheet{border-radius:16px}}
+.shead{padding:12px 14px 8px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.shead h3{margin:0;font:800 22px/1 var(--display);text-transform:uppercase;letter-spacing:.3px;display:flex;justify-content:space-between;align-items:center}
+.x{border:0;background:transparent;font-size:24px;line-height:1;cursor:pointer;color:var(--ink-dim);padding:0 4px}
+.inp{width:100%;height:40px;border:1px solid var(--line-2);border-radius:9px;padding:0 11px;font:500 15px var(--body);background:var(--panel);color:var(--ink)}
+.inp:focus,select.inp:focus{outline:none;border-color:var(--accent)}
+.hscroll{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.hscroll .chip{flex:none}
+.sbody{overflow-y:auto;padding:6px 8px;flex:1}
+.lib{list-style:none;margin:0;padding:0}
+.lib li button{display:flex;width:100%;align-items:center;gap:8px;border:0;background:transparent;text-align:left;padding:8px 6px;border-radius:8px;cursor:pointer;min-height:44px}
+.lib li button:hover{background:var(--panel-2)}
+.lib li button.on{background:var(--accent-soft)}
+.tick{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line-2);flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff}
+.on .tick{background:var(--accent);border-color:var(--accent)}
+.lib .nm{font-weight:600;font-size:14.5px}
+.lib .mu{font-size:12px;color:var(--ink-dim)}
+.grp{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--ink-faint);padding:10px 6px 2px}
+.sfoot{border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;align-items:center}
+.sfoot .btn{flex:1;min-height:42px;font-size:14px}
+.form{display:flex;flex-direction:column;gap:10px;padding:6px 6px 10px}
+.warnline{font-size:12.5px;color:var(--warn)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:9px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.toast.show{opacity:1}
 </style>
 </head>
 <body>
-<div class="app">
-  <header class="topbar">
-    <div class="logo"><span class="mark">P</span><div><b>Program</b><small>Planner</small></div></div>
-    <div class="calnav">
-      <button class="navbtn" id="mPrev" type="button" aria-label="Previous month">‹</button>
-      <button class="todaybtn" id="mToday" type="button">Today</button>
-      <div class="monthlbl" id="monthLbl">—</div>
-      <button class="navbtn" id="mNext" type="button" aria-label="Next month">›</button>
+<div class="wrap">
+  <div class="top">
+    <div class="logo"><div class="mark">P</div><div><b>Program Planner</b><small>Sets · RIR · effective reps</small></div></div>
+    <div class="acts">
+      <button class="btn" data-act="copyweek">Copy week 1 → 2</button>
+      <button class="btn" data-act="export">Copy as text</button>
+      <button class="btn" data-act="reset">Clear all</button>
     </div>
-    <span class="tright">Effective Log · prototype</span>
-  </header>
-
-  <div class="body">
-    <aside class="side">
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" data-tab="week" id="tWeek">Week</button>
-        <button type="button" role="tab" data-tab="calc" id="tCalc">Sets calculator</button>
-      </div>
-
-      <div id="pWeek" role="tabpanel">
-        <section class="card">
-          <div class="wknav">
-            <button class="navbtn" id="wPrev" type="button" aria-label="Previous week">‹</button>
-            <div class="mid"><b id="wkLabel">—</b><small id="wkRel"></small></div>
-            <button class="navbtn" id="wNext" type="button" aria-label="Next week">›</button>
-          </div>
-          <div class="weektot" id="weektot"></div>
-          <ul class="alerts" id="alerts"></ul>
-          <p class="hint desk-only">Click a day to pick its week. Click <b>+</b> to add an exercise, click an entry to change its exercise, sets, reps or RIR. Drag an entry to another day to move it; hold <b>⌥ Option</b> while dropping to copy it.</p>
-          <p class="hint mob-only">Tap <b>+ Add</b> on a day to add an exercise. Tap an entry to change its exercise, sets, reps or RIR, move it or delete it.</p>
-          <div class="cal mob-only" id="mweek"></div>
-          <div class="toolbar">
-            <button class="btn primary" id="repeat" type="button">Repeat week…</button>
-            <button class="btn" id="copy" type="button">Copy as text</button>
-            <button class="btn" id="clear" type="button">Clear week</button>
-            <button class="btn danger" id="reset" type="button">Reset</button>
-          </div>
-        </section>
-        <section class="card">
-          <h2>Start from a template</h2>
-          <p class="sub">Fills the selected week with a ready split. Every session is the same size and no muscle trains two days in a row. The 3× and 4× splits put every muscle in the 10–16 range; the 2× splits give the big muscles 10 sets and the rest 5–6. Use <b>Repeat week…</b> to carry it forward.</p>
-          <div class="tpls" id="tpls"></div>
-        </section>
-        <section class="card">
-          <h2>Week at a glance</h2>
-          <p class="sub">Effective reps for each muscle on each day. Hard sets per week are checked against the 10–16 productive range.</p>
-          <div class="tbl"><table class="matrix" id="matrix"></table></div>
-        </section>
-      </div>
-
-      <div id="pCalc" role="tabpanel" hidden>
-        <section class="card">
-          <h2>How many sets do you need?</h2>
-          <p class="sub">Pick how often you train a muscle and how many effective reps you want each session. The chart shows the sets that takes at each effort level.</p>
-          <div class="controls">
-            <div class="field">
-              <label>Sessions per week for the muscle</label>
-              <div class="seg" id="cFreq"></div>
-            </div>
-            <div class="field">
-              <label>Effective reps per session</label>
-              <div class="seg" id="cTarget"></div>
-              <div class="num custom" id="cCustomWrap">
-                <button type="button" data-d="-5" aria-label="Less">−</button>
-                <input id="cCustom" type="number" inputmode="numeric" min="5" max="100" step="5">
-                <button type="button" data-d="5" aria-label="More">+</button>
-              </div>
-            </div>
-            <div class="field">
-              <label>Reps per set</label>
-              <div class="num" id="cRepsWrap">
-                <button type="button" data-d="-1" aria-label="Fewer reps">−</button>
-                <input id="cReps" type="number" inputmode="numeric" min="1" max="30">
-                <button type="button" data-d="1" aria-label="More reps">+</button>
-              </div>
-            </div>
-          </div>
-          <div class="lbl" id="chartTitle">Sets per week</div>
-          <div class="chart-wrap" id="chartWrap">
-            <svg id="chart" role="img" aria-labelledby="chartTitle" width="100%"></svg>
-            <div class="tip" id="tip"></div>
-          </div>
-          <div class="tbl"><table id="calcTable"></table></div>
-          <p class="note" id="calcNote"></p>
-        </section>
-        <section class="card">
-          <details class="how">
-            <summary>How the numbers are worked out</summary>
-            <p>Only the last reps of a hard set count as effective. A set scores the smaller of its reps and 5 − RIR: a set to failure (RIR 0) gives 5, RIR 2 gives 3, RIR 4 gives 1. This is the same rule Effective Log uses when you log a set.</p>
-            <p>Effort ranges are averaged. RIR 1–3 scores 4, 3 and 2, so 3 per set. RIR 3–4 scores 2 and 1, so 1.5 per set. Sets per session are rounded up so you reach the target.</p>
-            <p>The ranges used: 20–40 effective reps per muscle per session, at most 10 hard sets per muscle per session, 10–16 hard sets per muscle per week.</p>
-            <p>Every entry in the calendar uses the same rule: sets × effective reps per set at the chosen reps and effort. The time estimate is about 3 minutes per hard set.</p>
-            <p>No exercises yet on purpose. This is the skeleton: which muscles, which days, how many sets and how hard. Pick lifts to fill it afterwards.</p>
-          </details>
-        </section>
-      </div>
-    </aside>
-
-    <main class="main">
-      <div class="dheads"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
-      <div class="calscroll" id="calScroll"><div class="grid" id="grid"></div></div>
-    </main>
   </div>
+  <p class="rule">Each set scores <b>5 − RIR</b> effective reps (RIR 0 = 5, RIR 4 = 1). A lift's <b>Also works ½</b> muscles get half a set and half its effective reps. Day: effective reps per muscle, 20–40 is the range. Week: sets per muscle, 10–16 is the range.</p>
+  <div id="app"></div>
 </div>
+<div id="dlg"></div>
 <div class="toast" id="toast"></div>
 
-<dialog id="ed" aria-labelledby="edTitle">
-  <form method="dialog" class="sheet" id="edForm">
-    <h3 id="edTitle">Add</h3>
-    <div class="lbl">Day</div>
-    <div class="daterow">
-      <div class="seg" id="edDay"></div>
-      <input class="dinput" id="edDate" type="date" aria-label="Date">
-    </div>
-    <div class="lbl">Muscle</div>
-    <div class="mgrid" id="edM"></div>
-    <div class="lbl">Exercise</div>
-    <input class="tinput" id="edEx" type="text" maxlength="40" placeholder="Pick one below or type your own" autocomplete="off">
-    <div class="chips" id="edExChips"></div>
-    <div class="two">
-      <div>
-        <div class="lbl">Sets</div>
-        <div class="num" id="edSetsWrap">
-          <button type="button" data-d="-1" aria-label="Fewer sets">−</button>
-          <input id="edSets" type="number" inputmode="numeric" min="1" max="15">
-          <button type="button" data-d="1" aria-label="More sets">+</button>
-        </div>
-      </div>
-      <div>
-        <div class="lbl">Reps per set</div>
-        <div class="num" id="edRepsWrap">
-          <button type="button" data-d="-1" aria-label="Fewer reps">−</button>
-          <input id="edReps" type="number" inputmode="numeric" min="1" max="30">
-          <button type="button" data-d="1" aria-label="More reps">+</button>
-        </div>
-      </div>
-    </div>
-    <div class="lbl">Effort · reps in reserve (RIR)</div>
-    <div class="seg rirseg" id="edBand"></div>
-    <p class="preview" id="edPrev"></p>
-    <div class="edbtns">
-      <button type="button" class="btn danger" id="edDel">Delete</button>
-      <span class="sp"></span>
-      <button type="button" class="btn" id="edCancel">Cancel</button>
-      <button type="button" class="btn primary" id="edSave" autofocus>Save</button>
-    </div>
-  </form>
-</dialog>
-
 <script>
-const THRESHOLD = 5;
-const SESSION_SETS_MAX = 10;
-const WEEK_LOW = 10, WEEK_HIGH = 16, WEEK_FLOOR = 5;
-const MIN_PER_SET = 3;
-const BANDS = [
-  {id:"r0", label:"RIR 0", long:"To failure", rirs:[0], color:"--s0"},
-  {id:"r13", label:"RIR 1–3", long:"Hard", rirs:[1,2,3], color:"--s1"},
-  {id:"r34", label:"RIR 3–4", long:"Moderate", rirs:[3,4], color:"--s2"}
-];
-const MUSCLES = ["Chest","Back","Front Delt","Side Delt","Rear Delt","Biceps","Triceps","Quads","Hams","Glutes","Calves","Abs"];
-const DEFAULT_ON = ["Chest","Back","Side Delt","Rear Delt","Biceps","Triceps","Quads","Hams","Glutes"];
+/* ---------- rules (ported from Effective Log lib/effective-reps.ts + lib/targets.ts) ---------- */
+const THRESHOLD = 5;          // reps before failure that count
+const MAX_RIR = 4;            // above this a set is not training
+const HALF = 0.5;             // "Also works ½" credit
+const WEEK_FLOOR = 5, WEEK_LOW = 10, WEEK_HIGH = 16;
+const SESSION_LOW = 20, SESSION_HIGH = 40, SESSION_SETS_MAX = 10;
+const DEFAULT_SETS = 3, DEFAULT_RIR = 2;
+
+const MUSCLES = ["Chest","Back","Front delts","Side delts","Rear delts","Biceps","Triceps",
+  "Quads","Hamstrings","Glutes","Calves","Core","Other"];
 const WD = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const TARGETS = [20,30,40];
-const KEY = "programPlanner.v1";
 
-// Generic splits. Day index 0 = Mon; entries are [muscle, sets]. Every session in a split
-// has the same set count. 3× and 4× splits put every muscle in the 10–16 weekly range;
-// 2× splits can't fit that in a sane session, so big muscles get 10 and the rest stay above 5.
-// Big muscles use 8 reps, small ones 12; all at RIR 1–3.
-const BIG4 = [["Chest",4],["Back",4],["Quads",4],["Hams",4]];
-const UPPER = [["Chest",5],["Back",5],["Side Delt",5],["Biceps",5],["Triceps",5]];
-const LOWER = [["Quads",5],["Hams",5],["Glutes",5],["Calves",5],["Abs",5]];
-const FB2 = [["Chest",5],["Back",5],["Quads",5],["Hams",5],["Side Delt",3],["Biceps",3],["Triceps",3]];
-const TEMPLATES = [
-  {id:"fb2", name:"Full body 2×", days:[0,3], plan:[FB2, FB2]},
-  {id:"fb3", name:"Full body 3×", days:[0,2,4], plan:[
-    BIG4.concat([["Side Delt",4],["Biceps",3],["Triceps",3]]),
-    BIG4.concat([["Side Delt",3],["Biceps",4],["Triceps",3]]),
-    BIG4.concat([["Side Delt",3],["Biceps",3],["Triceps",4]])]},
-  {id:"ul2", name:"Upper / Lower 2×", days:[0,3], plan:[
-    [["Chest",6],["Back",6],["Side Delt",5],["Biceps",5],["Triceps",5]],
-    [["Quads",6],["Hams",6],["Glutes",5],["Calves",5],["Abs",5]]]},
-  {id:"ul4", name:"Upper / Lower 4×", days:[0,1,3,4], plan:[UPPER, LOWER, UPPER, LOWER]}
+// Preset library from Effective Log lib/seed.ts: [name, main muscle]
+const SEED = [
+  ["Bench Press","Chest"],["Incline Bench Press","Chest"],["Incline Dumbbell Press","Chest"],
+  ["Dumbbell Fly","Chest"],["Cable Fly","Chest"],["Pec Deck","Chest"],["Push Up","Chest"],
+  ["Deadlift","Back"],["Barbell Row","Back"],["Pull Up","Back"],["Chin Up","Back"],
+  ["Lat Pulldown","Back"],["Cable Row","Back"],["Dumbbell Row","Back"],["Face Pull","Back"],
+  ["Squat","Quads"],["Front Squat","Quads"],["Leg Press","Quads"],["Leg Extension","Quads"],
+  ["Romanian Deadlift","Hamstrings"],["Leg Curl","Hamstrings"],
+  ["Bulgarian Split Squat","Glutes"],["Hip Thrust","Glutes"],["Calf Raise","Calves"],
+  ["Overhead Press","Front delts"],["Dumbbell Shoulder Press","Front delts"],
+  ["Front Raise","Front delts"],["Arnold Press","Front delts"],
+  ["Lateral Raise","Side delts"],["Rear Delt Fly","Rear delts"],
+  ["Barbell Curl","Biceps"],["Dumbbell Curl","Biceps"],["Hammer Curl","Biceps"],
+  ["Preacher Curl","Biceps"],["Cable Curl","Biceps"],
+  ["Tricep Pushdown","Triceps"],["Skull Crusher","Triceps"],["Overhead Tricep Extension","Triceps"],
+  ["Dips","Triceps"],["Close Grip Bench Press","Triceps"],
+  ["Plank","Core"],["Ab Wheel Rollout","Core"],["Hanging Leg Raise","Core"],
+  ["Cable Crunch","Core"],["Russian Twist","Core"],
 ];
-const EX = {
-  "Chest":["Bench press","Incline DB press","Machine chest press","Cable fly","Dips"],
-  "Back":["Pull-up","Barbell row","Lat pulldown","Seated cable row","Chest-supported row"],
-  "Front Delt":["Overhead press","DB shoulder press","Front raise"],
-  "Side Delt":["Lateral raise","Cable lateral raise","Machine lateral raise"],
-  "Rear Delt":["Reverse pec deck","Face pull","Rear delt fly"],
-  "Biceps":["Barbell curl","Incline DB curl","Hammer curl","Cable curl"],
-  "Triceps":["Cable pushdown","Overhead extension","Skull crusher","Close-grip bench"],
-  "Quads":["Back squat","Leg press","Hack squat","Bulgarian split squat","Leg extension"],
-  "Hams":["Romanian deadlift","Lying leg curl","Seated leg curl","Good morning"],
-  "Glutes":["Hip thrust","Glute bridge","Cable kickback"],
-  "Calves":["Standing calf raise","Seated calf raise"],
-  "Abs":["Cable crunch","Hanging leg raise","Ab wheel"]
+const SEED_ALSO = {
+  "Bench Press":["Triceps","Front delts"],"Incline Bench Press":["Front delts","Triceps"],
+  "Incline Dumbbell Press":["Front delts","Triceps"],"Push Up":["Triceps","Front delts"],
+  "Deadlift":["Glutes","Hamstrings"],"Barbell Row":["Biceps","Rear delts"],
+  "Pull Up":["Biceps"],"Chin Up":["Biceps"],"Lat Pulldown":["Biceps"],
+  "Cable Row":["Biceps","Rear delts"],"Dumbbell Row":["Biceps","Rear delts"],
+  "Face Pull":["Rear delts"],"Squat":["Glutes"],"Front Squat":["Glutes"],"Leg Press":["Glutes"],
+  "Romanian Deadlift":["Glutes"],"Bulgarian Split Squat":["Quads"],
+  "Overhead Press":["Triceps","Side delts"],"Dumbbell Shoulder Press":["Triceps","Side delts"],
+  "Arnold Press":["Triceps","Side delts"],"Dips":["Chest","Front delts"],
+  "Close Grip Bench Press":["Chest","Front delts"],
 };
-const SMALL = ["Side Delt","Rear Delt","Biceps","Triceps","Calves","Abs"];
+const PRESETS = SEED.map(([name, muscle]) => ({ name, muscle, also: SEED_ALSO[name] || [], preset: true }));
 
-// Dates are local "YYYY-MM-DD" keys. Never toISOString(): it shifts to UTC.
-const pad = n => String(n).padStart(2, "0");
-const DS = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const P = ds => { const [y,m,d] = ds.split("-").map(Number); return new Date(y, m-1, d); };
-const addDays = (ds, n) => { const d = P(ds); d.setDate(d.getDate() + n); return DS(d); };
-const mondayOf = ds => addDays(ds, -((P(ds).getDay() + 6) % 7));
-const weekDates = mon => [0,1,2,3,4,5,6].map(k => addDays(mon, k));
-const shortDate = ds => { const d = P(ds); return `${MON[d.getMonth()]} ${d.getDate()}`; };
-const longDate = ds => `${WD[(P(ds).getDay()+6)%7]}, ${shortDate(ds)}`;
-const TODAY = DS(new Date());
-const THIS_MON = mondayOf(TODAY);
+/** Effective reps for one set. No reps are planned, so each set is assumed to
+ *  have at least 5 reps: min(reps, 5 − RIR) is then just 5 − RIR. */
+const erOf = rir => rir > MAX_RIR ? 0 : Math.max(0, THRESHOLD - rir);
 
-function defaults(){
-  const muscles = {};
-  MUSCLES.forEach(m => muscles[m] = {on:DEFAULT_ON.includes(m), freq:2, band:"r13", target:20});
-  return {calc:{freq:2, target:20, custom:50, reps:8}, days:[0,1,3,4], muscles, place:null, plan:{}, sel:THIS_MON, tab:"week"};
+/** [muscle, credit] pairs: main muscle 1, each helper ½, a helper equal to the
+ *  main muscle or listed twice counts once. Same as muscleCredits(). */
+function credits(ex){
+  const helpers = [...new Set(ex.also || [])].filter(m => m !== ex.muscle);
+  return [[ex.muscle, 1], ...helpers.map(m => [m, HALF])];
 }
 
-let S;
-try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) { S = null; }
-if (!S || !S.calc || !S.muscles) S = defaults();
-MUSCLES.forEach(m => { if (!S.muscles[m]) S.muscles[m] = {on:false, freq:2, band:"r13", target:20}; });
-let needSeed = false;
-if (!S.plan || typeof S.plan !== "object"){
-  // Older saves kept one Mon–Sun week; put it on this week's dates.
-  S.plan = {};
-  if (Array.isArray(S.week) && S.week.length === 7) weekDates(THIS_MON).forEach((ds, i) => { if (S.week[i] && S.week[i].length) S.plan[ds] = S.week[i]; });
-  else needSeed = true;
-}
-delete S.week;
-if (!S.sel || !/^\d{4}-\d\d-\d\d$/.test(S.sel)) S.sel = THIS_MON;
-S.sel = mondayOf(S.sel);
-if (S.tab !== "calc") S.tab = "week";
-
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
-
-const $ = id => document.getElementById(id);
-const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-// Exact RIR picks for the editor; the calculator keeps the three ranges above.
-const EFFORTS = [
-  BANDS[0],
-  {id:"r1", label:"RIR 1", rirs:[1], color:"--s1"},
-  {id:"r2", label:"RIR 2", rirs:[2], color:"--s1"},
-  {id:"r3", label:"RIR 3", rirs:[3], color:"--s2"},
-  {id:"r4", label:"RIR 4", rirs:[4], color:"--s2"},
-  BANDS[1], BANDS[2]
-];
-const band = id => EFFORTS.find(b => b.id === id) || BANDS[1];
-const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const entryName = e => e.ex ? esc(e.ex) : e.m;
-const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
-const isDesk = matchMedia("(min-width:1000px)");
-
-function erPerSet(b, reps){
-  const v = b.rirs.map(k => Math.max(0, Math.min(reps, THRESHOLD - k)));
-  return v.reduce((a,c) => a + c, 0) / v.length;
-}
-function setsFor(target, b, reps){
-  const e = erPerSet(b, reps);
-  return e > 0 ? Math.ceil(target / e - 1e-9) : Infinity;
-}
-function weekStatus(sets){
-  if (sets <= 0) return ["none","—"];
-  if (sets < WEEK_FLOOR) return ["below","Below floor"];
-  if (sets < WEEK_LOW) return ["low","Under range"];
-  if (sets <= WEEK_HIGH) return ["in","In range"];
-  return ["above","Over range"];
-}
-
-function segment(el, opts, current, onPick){
-  el.innerHTML = "";
-  opts.forEach(o => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = o.label;
-    b.setAttribute("aria-pressed", String(o.value === current));
-    b.onclick = () => onPick(o.value);
-    el.appendChild(b);
-  });
-}
-
-function calcTarget(){ return S.calc.target === "c" ? S.calc.custom : S.calc.target; }
-
-function renderCalc(){
-  segment($("cFreq"), [1,2,3,4].map(v => ({label:v+"×", value:v})), S.calc.freq, v => { S.calc.freq = v; update(); });
-  segment($("cTarget"), TARGETS.map(v => ({label:String(v), value:v})).concat([{label:"Own", value:"c"}]), S.calc.target, v => { S.calc.target = v; update(); });
-  $("cCustomWrap").classList.toggle("on", S.calc.target === "c");
-  if (document.activeElement !== $("cCustom")) $("cCustom").value = S.calc.custom;
-  if (document.activeElement !== $("cReps")) $("cReps").value = S.calc.reps;
-
-  const target = calcTarget(), reps = S.calc.reps, f = S.calc.freq;
-  const rows = BANDS.map(b => {
-    const e = erPerSet(b, reps);
-    const ps = setsFor(target, b, reps);
-    return {b, e, ps, wk:ps*f, erw:ps*e*f};
-  });
-  $("chartTitle").textContent = `Sets per week to reach ${target} effective reps per session, ${f}× a week`;
-  if (S.tab === "calc") drawChart(rows);
-
-  $("calcTable").innerHTML = `<thead><tr><th>Effort</th><th>ER / set</th><th>Sets / session</th><th>Sets / week</th><th class="hide-s">ER / week</th><th>Week</th></tr></thead><tbody>` +
-    rows.map(r => {
-      const [cls, txt] = weekStatus(r.wk);
-      const cap = r.ps > SESSION_SETS_MAX ? ` <span class="status above">over ${SESSION_SETS_MAX}</span>` : "";
-      return `<tr><td><span class="sw" style="background:var(${r.b.color})"></span>${r.b.label} <span class="long">· ${r.b.long}</span></td><td>${fmt(r.e)}</td><td>${r.ps}${cap}</td><td>${r.wk}</td><td class="hide-s">${fmt(Math.round(r.erw*10)/10)}</td><td><span class="status ${cls}">${txt}</span></td></tr>`;
-    }).join("") + "</tbody>";
-
-  const notes = [];
-  if (reps < THRESHOLD) notes.push(`With ${reps}-rep sets, a set can't score more than ${reps} effective reps, so you need more sets than with 5+ reps.`);
-  if (rows.some(r => r.ps > SESSION_SETS_MAX)) notes.push(`More than ${SESSION_SETS_MAX} hard sets for one muscle in one session is past what is useful. Train it more often, lower the target or train closer to failure.`);
-  $("calcNote").textContent = notes.join(" ");
-}
-
-function drawChart(rows){
-  const svg = $("chart");
-  const W = $("chartWrap").clientWidth || 600;
-  const narrow = W < 520;
-  const padL = narrow ? 70 : 92, padR = narrow ? 64 : 120, padT = 26, padB = 30;
-  const rowH = 44, barH = 22;
-  const H = padT + rows.length*rowH + padB;
-  const maxV = Math.max(20, ...rows.map(r => r.wk));
-  const xMax = Math.ceil(maxV*1.08/5)*5;
-  const x = v => padL + (W - padL - padR) * v / xMax;
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.setAttribute("height", H);
-  const ink = css("--ink"), dim = css("--ink-dim"), line = css("--line"), zone = css("--zone"), zl = css("--zone-line");
-  let g = "";
-  g += `<rect x="${x(WEEK_LOW)}" y="${padT-8}" width="${x(WEEK_HIGH)-x(WEEK_LOW)}" height="${rows.length*rowH+8}" fill="${zone}"/>`;
-  g += `<line x1="${x(WEEK_LOW)}" x2="${x(WEEK_LOW)}" y1="${padT-8}" y2="${padT+rows.length*rowH}" stroke="${zl}" stroke-dasharray="3 3"/>`;
-  g += `<line x1="${x(WEEK_HIGH)}" x2="${x(WEEK_HIGH)}" y1="${padT-8}" y2="${padT+rows.length*rowH}" stroke="${zl}" stroke-dasharray="3 3"/>`;
-  g += `<text x="${(x(WEEK_LOW)+x(WEEK_HIGH))/2}" y="${padT-12}" text-anchor="middle" font-size="11" font-weight="600" fill="${dim}">10–16 productive</text>`;
-  const step = xMax > 40 ? 10 : 5;
-  for (let v = 0; v <= xMax; v += step){
-    g += `<line x1="${x(v)}" x2="${x(v)}" y1="${padT+rows.length*rowH}" y2="${padT+rows.length*rowH+4}" stroke="${line}"/>`;
-    g += `<text x="${x(v)}" y="${H-10}" text-anchor="middle" font-size="11" fill="${dim}">${v}</text>`;
-  }
-  g += `<line x1="${padL}" x2="${padL}" y1="${padT-8}" y2="${padT+rows.length*rowH}" stroke="${line}"/>`;
-  rows.forEach((r, i) => {
-    const y = padT + i*rowH + (rowH-barH)/2;
-    const w = Math.max(2, x(r.wk) - padL);
-    const rr = Math.min(4, w/2);
-    g += `<text x="${padL-10}" y="${y+barH/2+4}" text-anchor="end" font-size="13" font-weight="600" fill="${ink}">${r.b.label}</text>`;
-    g += `<path d="M${padL},${y} h${w-rr} a${rr},${rr} 0 0 1 ${rr},${rr} v${barH-2*rr} a${rr},${rr} 0 0 1 -${rr},${rr} h-${w-rr} z" fill="${css(r.b.color)}"/>`;
-    const lbl = narrow ? `${r.wk}` : `${r.wk} / wk · ${r.ps} per session`;
-    g += `<text x="${padL+w+8}" y="${y+barH/2+4}" font-size="13" font-weight="700" fill="${ink}">${lbl}</text>`;
-    g += `<rect class="hit" data-i="${i}" x="0" y="${padT+i*rowH}" width="${W}" height="${rowH}" fill="transparent"/>`;
-  });
-  svg.innerHTML = g;
-  const tip = $("tip");
-  svg.querySelectorAll(".hit").forEach(h => {
-    const r = rows[+h.dataset.i];
-    const show = ev => {
-      tip.innerHTML = `<b>${r.b.label}</b> · ${fmt(r.e)} ER per set<br>${r.ps} sets × ${S.calc.freq} sessions = <b>${r.wk} sets / week</b><br>${fmt(Math.round(r.erw*10)/10)} effective reps / week`;
-      const box = $("chartWrap").getBoundingClientRect();
-      const px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - box.left;
-      const py = padT + (+h.dataset.i)*rowH;
-      tip.style.opacity = 1;
-      const tw = tip.offsetWidth;
-      tip.style.left = Math.max(0, Math.min(box.width - tw, px - tw/2)) + "px";
-      tip.style.top = (py - tip.offsetHeight - 4 < 0 ? py + rowH : py - tip.offsetHeight - 4) + "px";
-    };
-    h.addEventListener("mousemove", show);
-    h.addEventListener("touchstart", show, {passive:true});
-    h.addEventListener("mouseleave", () => tip.style.opacity = 0);
-  });
-}
-
-function plan(){
-  return MUSCLES.filter(m => S.muscles[m].on).map(m => {
-    const c = S.muscles[m];
-    const b = band(c.band);
-    const freq = Math.min(c.freq, S.days.length);
-    const ps = setsFor(c.target, b, S.calc.reps);
-    return {m, c, b, freq, ps, e:erPerSet(b, S.calc.reps)};
-  });
-}
-
-function combos(arr, k){
-  const out = [];
-  const rec = (s, cur) => {
-    if (cur.length === k) { out.push(cur.slice()); return; }
-    for (let i = s; i < arr.length; i++){ cur.push(arr[i]); rec(i+1, cur); cur.pop(); }
-  };
-  rec(0, []);
-  return out;
-}
-function gaps(days){
-  const d = days.slice().sort((a,b) => a-b);
-  if (d.length < 2) return [];
-  return d.map((v,i) => i === d.length-1 ? d[0]+7-v : d[i+1]-v);
-}
-
-function balance(){
-  const items = plan().filter(p => p.freq > 0).sort((a,b) => b.ps*b.freq - a.ps*a.freq || MUSCLES.indexOf(a.m) - MUSCLES.indexOf(b.m));
-  const load = {}; S.days.forEach(d => load[d] = 0);
-  const place = {};
-  const days = S.days.slice().sort((a,b) => a-b);
-  items.forEach(p => {
-    let best = null, bestScore = Infinity;
-    combos(days, p.freq).forEach(c => {
-      const l = Object.assign({}, load);
-      c.forEach(d => l[d] += p.ps);
-      const vals = Object.values(l);
-      const mx = Math.max(...vals);
-      const sq = vals.reduce((a,v) => a + v*v, 0);
-      const g = gaps(c);
-      const back = g.filter(x => x === 1).length;
-      const ideal = 7 / p.freq;
-      const uneven = g.reduce((a,x) => a + (x-ideal)*(x-ideal), 0);
-      const score = mx*40 + sq*0.5 + back*120 + uneven*15;
-      if (score < bestScore){ bestScore = score; best = c; }
-    });
-    best.forEach(d => load[d] += p.ps);
-    place[p.m] = best;
-  });
-  S.place = place;
-}
-
-function validPlace(){
-  if (!S.place) return false;
-  const pl = plan();
-  for (const p of pl){
-    const d = S.place[p.m];
-    if (!d || d.length !== p.freq || d.some(x => !S.days.includes(x))) return false;
-  }
-  return Object.keys(S.place).every(m => pl.some(p => p.m === m));
-}
-
-const uid = () => Math.random().toString(36).slice(2, 10);
-const byMuscle = (a, b) => MUSCLES.indexOf(a.m) - MUSCLES.indexOf(b.m);
-const entryER = e => e.sets * erPerSet(band(e.band), e.reps);
-const r1 = n => Math.round(n * 10) / 10;
-const dayList = ds => S.plan[ds] || [];
-function putEntry(ds, e){ (S.plan[ds] = S.plan[ds] || []).push(e); S.plan[ds].sort(byMuscle); }
-function takeEntry(ds, i){
-  const l = S.plan[ds]; if (!l) return null;
-  const [e] = l.splice(i, 1);
-  if (!l.length) delete S.plan[ds];
-  return e;
-}
-
-// Fill the selected week from the muscle list + auto-placement.
-function seedWeek(){
-  if (!validPlace()) balance();
-  const dates = weekDates(S.sel);
-  dates.forEach(ds => delete S.plan[ds]);
-  plan().forEach(p => (S.place[p.m] || []).forEach(d => putEntry(dates[d], {id:uid(), m:p.m, sets:p.ps, reps:S.calc.reps, band:p.c.band})));
-}
-
-function minutes(sets){
-  const t = sets * MIN_PER_SET;
-  return t < 60 ? `${t} min` : `${Math.floor(t/60)}h ${String(t%60).padStart(2,"0")}m`;
-}
-function weekLabel(mon){
-  const a = P(mon), b = P(addDays(mon, 6));
-  const right = a.getMonth() === b.getMonth() ? b.getDate() : `${MON[b.getMonth()]} ${b.getDate()}`;
-  return `${MON[a.getMonth()]} ${a.getDate()} – ${right}`;
-}
-function weekRel(mon){
-  const n = Math.round((P(mon) - P(THIS_MON)) / 6048e5);
-  if (n === 0) return "This week";
-  if (n === 1) return "Next week";
-  if (n === -1) return "Last week";
-  return n > 0 ? `In ${n} weeks` : `${-n} weeks ago`;
-}
-const sameMuscleNear = (ds, m) => dayList(addDays(ds, -1)).some(x => x.m === m) || dayList(addDays(ds, 1)).some(x => x.m === m);
-
-function renderWeek(){
-  const dates = weekDates(S.sel);
-  const W = dates.map(dayList);
-  const dayER = W.map(l => l.reduce((a,e) => a + entryER(e), 0));
-  const daySets = W.map(l => l.reduce((a,e) => a + e.sets, 0));
-  const maxER = Math.max(1, ...dayER);
-  const trained = W.filter(l => l.length).length;
-  const totSets = daySets.reduce((a,v) => a + v, 0);
-  const totER = dayER.reduce((a,v) => a + v, 0);
-
-  $("wkLabel").textContent = weekLabel(S.sel) + ", " + P(addDays(S.sel, 6)).getFullYear();
-  $("wkRel").textContent = weekRel(S.sel);
-  $("weektot").innerHTML = `<div>Training days<b>${trained}</b></div><div>Hard sets<b>${totSets}</b></div><div class="er">Effective reps<b>${fmt(r1(totER))}</b></div><div>Time<b>≈${minutes(totSets)}</b></div>`;
-
-  // Phone: the selected week as a list of day cards
-  const cal = $("mweek");
-  cal.innerHTML = "";
-  dates.forEach((ds, d) => {
-    const list = W[d], name = WD[d];
-    const el = document.createElement("div");
-    el.className = "day" + (list.length ? "" : " rest") + (ds === TODAY ? " today" : "");
-    const title = `<span class="dname">${name}<small>${P(ds).getDate()}</small></span>`;
-    if (!list.length){
-      el.innerHTML = `<div class="dhead">${title}<span class="dsum">Rest</span></div>`;
-    } else {
-      el.innerHTML = `<div class="dhead">${title}<span class="der">${fmt(r1(dayER[d]))}<small>ER</small></span></div>
-        <div class="dsum">${daySets[d]} sets · ≈${minutes(daySets[d])}</div>
-        <div class="loadbar"><i style="width:${100*dayER[d]/maxER}%"></i></div>`;
-      list.forEach((e, i) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "entry";
-        btn.setAttribute("aria-label", `Edit ${entryName(e)} on ${longDate(ds)}`);
-        btn.innerHTML = `<span class="ename">${entryName(e)}<small>${e.ex ? e.m + " · " : ""}${e.sets}×${e.reps} · ${band(e.band).label}${sameMuscleNear(ds, e.m) ? ` · <span class="flag">day in a row</span>` : ""}</small></span><span class="eer">${fmt(r1(entryER(e)))}<small>ER</small></span>`;
-        btn.onclick = () => openEditor(ds, i);
-        el.appendChild(btn);
-      });
+/** muscle → {sets, er} for a list of planned exercises. */
+function byMuscle(list){
+  const map = new Map();
+  for (const ex of list) {
+    const n = ex.sets.length, er = ex.sets.reduce((s, r) => s + erOf(r), 0);
+    for (const [m, c] of credits(ex)) {
+      const o = map.get(m) || { sets: 0, er: 0 };
+      o.sets += c * n; o.er += c * er;
+      map.set(m, o);
     }
-    const add = document.createElement("button");
-    add.type = "button";
-    add.className = "add";
-    add.textContent = "+ Add";
-    add.setAttribute("aria-label", `Add a muscle on ${longDate(ds)}`);
-    add.onclick = () => openEditor(ds, null);
-    el.appendChild(add);
-    cal.appendChild(el);
-  });
-
-  // Alerts
-  const alerts = [];
-  W.forEach((l, d) => {
-    const per = {};
-    l.forEach(e => per[e.m] = (per[e.m] || 0) + e.sets);
-    Object.entries(per).forEach(([m, n]) => { if (n > SESSION_SETS_MAX) alerts.push(`${WD[d]} · ${m}: ${n} sets in one session is more than ${SESSION_SETS_MAX}. Split it over two days or train closer to failure.`); });
-  });
-  const active = daySets.filter(v => v > 0);
-  if (active.length > 1 && Math.max(...active) - Math.min(...active) > 6) alerts.push(`Days are uneven: ${Math.min(...active)} to ${Math.max(...active)} sets.`);
-  $("alerts").innerHTML = alerts.map(a => `<li>${a}</li>`).join("");
-
-  // Matrix
-  const ms = MUSCLES.filter(m => W.some(l => l.some(e => e.m === m)));
-  const cell = (m, d) => W[d].filter(e => e.m === m).reduce((a,e) => a + entryER(e), 0);
-  const grid = ms.map(m => WD.map((_, d) => cell(m, d)));
-  const maxCell = Math.max(1, ...grid.flat());
-  const head = `<thead><tr><th>Muscle</th>${WD.map(d => `<th>${d.slice(0,2)}</th>`).join("")}<th>ER</th></tr></thead>`;
-  if (!ms.length){
-    $("matrix").innerHTML = head + `<tbody><tr><td colspan="9" style="color:var(--ink-dim);white-space:normal">Add a muscle to a day to see the week here.</td></tr></tbody>`;
-    return;
   }
-  const body = ms.map((m, i) => {
-    const sets = W.reduce((a,l) => a + l.filter(e => e.m === m).reduce((x,e) => x + e.sets, 0), 0);
-    const [cls, txt] = weekStatus(sets);
-    const tot = grid[i].reduce((a,v) => a + v, 0);
-    return `<tr><td class="mcell">${m}<small>${sets} sets · <span class="status ${cls}">${txt}</span></small></td>` +
-      grid[i].map(v => v ? `<td class="c" style="background:color-mix(in srgb, var(--accent) ${Math.round(12 + 48*v/maxCell)}%, transparent)">${fmt(r1(v))}</td>` : `<td class="c z">·</td>`).join("") +
-      `<td><b>${fmt(r1(tot))}</b></td></tr>`;
-  }).join("");
-  const foot = `<tfoot><tr><td>Day total</td>${dayER.map(v => `<td>${v ? fmt(r1(v)) : ""}</td>`).join("")}<td>${fmt(r1(totER))}</td></tr></tfoot>`;
-  $("matrix").innerHTML = head + `<tbody>${body}</tbody>` + foot;
+  return [...map.entries()].filter(([, o]) => o.sets > 0)
+    .sort((a, b) => MUSCLES.indexOf(a[0]) - MUSCLES.indexOf(b[0]));
 }
 
-// ── Full calendar (laptop) ──
-// One continuous stream of weeks, built once; edits only refill cells.
-function buildGrid(){
-  const now = new Date();
-  let start = mondayOf(DS(new Date(now.getFullYear(), now.getMonth() - 3, 1)));
-  let end = addDays(mondayOf(DS(new Date(now.getFullYear(), now.getMonth() + 13, 0))), 6);
-  const keys = Object.keys(S.plan).sort();
-  if (keys.length){
-    if (keys[0] < start) start = mondayOf(keys[0]);
-    if (keys[keys.length-1] > end) end = addDays(mondayOf(keys[keys.length-1]), 6);
-  }
-  if (S.sel < start) start = S.sel;
-  if (S.sel > end) end = addDays(S.sel, 6);
-  let h = "";
-  for (let ds = start; ds <= end; ds = addDays(ds, 1)){
-    const d = P(ds);
-    const first = d.getDate() === 1;
-    const cls = ["cell", d.getMonth() % 2 ? "alt" : "", ds === TODAY ? "today" : "", ds < TODAY ? "past" : "", first ? "first" : ""].filter(Boolean).join(" ");
-    h += `<div class="${cls}" id="c-${ds}" data-ds="${ds}"><div class="chead"><span class="cnum">${first ? MON[d.getMonth()] + " 1" : d.getDate()}</span><span class="cer"></span><button class="cadd" type="button" aria-label="Add on ${longDate(ds)}">+</button></div><div class="clist"></div></div>`;
-  }
-  $("grid").innerHTML = h;
+function sessionBand(er){
+  if (er <= 0) return "none";
+  if (er < SESSION_LOW / 2) return "below";
+  if (er < SESSION_LOW) return "low";
+  if (er <= SESSION_HIGH) return "in";
+  return "above";
 }
-function renderGrid(){
-  const sel = new Set(weekDates(S.sel));
-  $("grid").querySelectorAll(".cell").forEach(cell => {
-    const ds = cell.dataset.ds;
-    const l = dayList(ds);
-    cell.classList.toggle("sel", sel.has(ds));
-    const er = l.reduce((a,e) => a + entryER(e), 0), sets = l.reduce((a,e) => a + e.sets, 0);
-    const cer = cell.querySelector(".cer");
-    cer.innerHTML = l.length ? `${fmt(r1(er))}<small>ER</small>` : "";
-    cer.title = l.length ? `${sets} sets · ≈${minutes(sets)}` : "";
-    cell.querySelector(".clist").innerHTML = l.map((e, i) => {
-      const flag = sameMuscleNear(ds, e.m);
-      return `<button type="button" class="blk" draggable="true" data-i="${i}" style="--b:var(${band(e.band).color})" title="${entryName(e)} · ${e.m} · ${e.sets}×${e.reps} · ${band(e.band).label}" aria-label="Edit ${entryName(e)} on ${longDate(ds)}"><span class="bt"><b>${entryName(e)}</b><em>${fmt(r1(entryER(e)))}</em></span>${e.ex ? `<span class="bs">${e.m}</span>` : ""}<span class="bs"><i></i>${e.sets}×${e.reps} · ${band(e.band).label}</span>${flag ? `<span class="bs flag">day in a row</span>` : ""}</button>`;
-    }).join("");
-  });
+function weekBand(sets){
+  if (sets <= 0) return "none";
+  if (sets < WEEK_FLOOR) return "below";
+  if (sets < WEEK_LOW) return "low";
+  if (sets <= WEEK_HIGH) return "in";
+  return "above";
+}
+const BAND_LABEL = { none: "", below: "below floor", low: "under range", in: "in range", above: "over range" };
+
+/* ---------- state ---------- */
+const KEY = "programPlanner.v2";
+const emptyWeek = () => WD.map(() => ({ label: "", ex: [] }));
+const uid = () => Math.random().toString(36).slice(2, 10);
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+if (!S || !Array.isArray(S.weeks) || S.weeks.length !== 2) S = { v: 2, weeks: [emptyWeek(), emptyWeek()], custom: [] };
+if (!Array.isArray(S.custom)) S.custom = [];
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+// UI-only state
+let open = null;        // {w,d,i} exercise being edited
+let selSet = null;      // set index within the open exercise
+let picker = null;      // {w,d, q, group, chosen:Set, creating, form}
+let editing = false;    // exercise editor sheet is open (on `open`)
+
+const library = () => [...PRESETS, ...S.custom].sort((a, b) =>
+  MUSCLES.indexOf(a.muscle) - MUSCLES.indexOf(b.muscle) || a.name.localeCompare(b.name));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
+const $ = id => document.getElementById(id);
+const isOpen = (w, d, i) => open && open.w === w && open.d === d && open.i === i;
+
+/* ---------- render ---------- */
+function render(){
+  $("app").innerHTML = S.weeks.map((week, w) => renderWeek(week, w)).join("");
+  save();
+  if (editing) renderEditor();
 }
 
-let curMonth = null;
-function rowStarts(){ return [...$("grid").children].filter((_, i) => i % 7 === 0); }
-function updateMonthLabel(){
-  const sc = $("calScroll");
-  const top = sc.scrollTop + 30;
-  const row = rowStarts().find(c => c.offsetTop + c.offsetHeight > top);
-  if (!row) return;
-  const d = P(addDays(row.dataset.ds, 3));
-  curMonth = new Date(d.getFullYear(), d.getMonth(), 1);
-  $("monthLbl").textContent = `${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`;
-}
-function scrollToDs(ds, smooth){
-  const el = $("c-" + ds); if (!el) return;
-  $("calScroll").scrollTo({top: el.offsetTop, behavior: smooth ? "smooth" : "auto"});
-}
-function scrollMonths(dir){
-  if (!curMonth) updateMonthLabel();
-  if (!curMonth) return;
-  const t = DS(new Date(curMonth.getFullYear(), curMonth.getMonth() + dir, 1));
-  scrollToDs(t, true);
-}
-function revealWeek(mon){
-  if (!isDesk.matches) return;
-  const el = $("c-" + mon), sc = $("calScroll");
-  if (!el) return;
-  if (el.offsetTop < sc.scrollTop || el.offsetTop + el.offsetHeight > sc.scrollTop + sc.clientHeight) scrollToDs(addDays(mon, -7), true);
-}
-function selectWeek(mon, reveal){
-  if (mon === S.sel) return;
-  S.sel = mon; save();
-  if (!$("c-" + mon)) buildGrid();
-  renderWeek(); renderGrid();
-  if (reveal) revealWeek(mon);
-}
-
-const grid = $("grid");
-grid.addEventListener("click", ev => {
-  const cell = ev.target.closest(".cell"); if (!cell) return;
-  const ds = cell.dataset.ds;
-  const blk = ev.target.closest(".blk");
-  if (blk) { openEditor(ds, +blk.dataset.i); return; }
-  if (ev.target.closest(".cadd")) { openEditor(ds, null); return; }
-  selectWeek(mondayOf(ds), false);
-});
-grid.addEventListener("dblclick", ev => {
-  const cell = ev.target.closest(".cell");
-  if (cell && !ev.target.closest(".blk,.cadd")) openEditor(cell.dataset.ds, null);
-});
-let drag = null;
-grid.addEventListener("dragstart", ev => {
-  const blk = ev.target.closest(".blk"); if (!blk) return;
-  drag = {ds: blk.closest(".cell").dataset.ds, i: +blk.dataset.i};
-  ev.dataTransfer.effectAllowed = "copyMove";
-  ev.dataTransfer.setData("text/plain", drag.ds);
-  requestAnimationFrame(() => blk.classList.add("dragging"));
-});
-grid.addEventListener("dragend", () => { drag = null; grid.querySelectorAll(".dragging,.drop").forEach(x => x.classList.remove("dragging","drop")); });
-grid.addEventListener("dragover", ev => {
-  if (!drag) return;
-  const cell = ev.target.closest(".cell"); if (!cell) return;
-  ev.preventDefault();
-  ev.dataTransfer.dropEffect = ev.altKey ? "copy" : "move";
-  if (!cell.classList.contains("drop")){ grid.querySelectorAll(".drop").forEach(x => x.classList.remove("drop")); cell.classList.add("drop"); }
-});
-grid.addEventListener("drop", ev => {
-  const cell = ev.target.closest(".cell"); if (!cell || !drag) return;
-  ev.preventDefault();
-  // renderGrid() below removes the dragged block, so dragend may never fire: clean up here.
-  const from = drag; drag = null;
-  grid.querySelectorAll(".drop,.dragging").forEach(x => x.classList.remove("drop","dragging"));
-  const to = cell.dataset.ds, copy = ev.altKey;
-  if (to === from.ds && !copy) return;
-  const src = dayList(from.ds)[from.i]; if (!src) return;
-  const e = copy ? Object.assign({}, src, {id:uid()}) : takeEntry(from.ds, from.i);
-  putEntry(to, e);
-  save(); renderWeek(); renderGrid();
-  toast(`${e.ex || e.m} ${copy ? "copied" : "moved"} to ${longDate(to)}`);
-});
-
-// Editor
-let E = null;
-function openEditor(ds, i){
-  if (i === null){
-    const used = dayList(ds).map(e => e.m);
-    E = {ds, i:null, from:null, m:MUSCLES.find(m => !used.includes(m)) || MUSCLES[0], ex:"", sets:3, reps:S.calc.reps, band:"r13"};
-  } else {
-    const e = dayList(ds)[i];
-    E = {ds, i, from:ds, m:e.m, ex:e.ex || "", sets:e.sets, reps:e.reps, band:e.band};
-  }
-  $("edDel").style.visibility = i === null ? "hidden" : "visible";
-  $("edSave").textContent = i === null ? "Add" : "Save";
-  renderEditor();
-  $("ed").showModal();
-}
+/** The exercise editor: every set's RIR, muscles, order, remove. */
 function renderEditor(){
-  $("edTitle").textContent = (E.i === null ? "Add · " : "Edit · ") + longDate(E.ds);
-  segment($("edDay"), weekDates(mondayOf(E.ds)).map((d, k) => ({label:WD[k], value:d})), E.ds, v => { E.ds = v; renderEditor(); });
-  if (document.activeElement !== $("edDate")) $("edDate").value = E.ds;
-  const mg = $("edM");
-  mg.innerHTML = "";
-  MUSCLES.forEach(m => {
-    const b = document.createElement("button");
-    b.type = "button"; b.textContent = m;
-    b.setAttribute("aria-pressed", String(m === E.m));
-    b.onclick = () => { if (E.m !== m && (!E.ex || EX[E.m].includes(E.ex))) E.ex = ""; E.m = m; renderEditor(); };
-    mg.appendChild(b);
-  });
-  if (document.activeElement !== $("edEx")) $("edEx").value = E.ex;
-  const chips = $("edExChips");
-  chips.innerHTML = "";
-  EX[E.m].forEach(x => {
-    const b = document.createElement("button");
-    b.type = "button"; b.textContent = x;
-    b.setAttribute("aria-pressed", String(x === E.ex));
-    b.onclick = () => { E.ex = E.ex === x ? "" : x; renderEditor(); };
-    chips.appendChild(b);
-  });
-  segment($("edBand"), EFFORTS.map(b => ({label:b.label.replace("RIR ", ""), value:b.id})), E.band, v => { E.band = v; renderEditor(); });
-  if (document.activeElement !== $("edSets")) $("edSets").value = E.sets;
-  if (document.activeElement !== $("edReps")) $("edReps").value = E.reps;
-  const per = erPerSet(band(E.band), E.reps);
-  $("edPrev").innerHTML = `${E.sets} sets × ${fmt(r1(per))} ER per set = <b>${fmt(r1(E.sets*per))} effective reps</b>`;
-}
-$("edEx").oninput = () => { E.ex = $("edEx").value.trim(); $("edExChips").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.textContent === E.ex))); };
-$("edDate").onchange = () => { if (/^\d{4}-\d\d-\d\d$/.test($("edDate").value)){ E.ds = $("edDate").value; renderEditor(); } };
-function edStepper(wrap, input, key, lo, hi){
-  wrap.querySelectorAll("button").forEach(b => b.onclick = () => { E[key] = Math.max(lo, Math.min(hi, E[key] + +b.dataset.d)); renderEditor(); });
-  input.oninput = () => { const v = parseInt(input.value, 10); if (Number.isFinite(v) && v >= lo && v <= hi){ E[key] = v; renderEditor(); } };
-  input.onblur = () => { input.value = E[key]; };
-}
-edStepper($("edSetsWrap"), $("edSets"), "sets", 1, 15);
-edStepper($("edRepsWrap"), $("edReps"), "reps", 1, 30);
-$("edCancel").onclick = () => $("ed").close();
-$("ed").addEventListener("click", ev => { if (ev.target === $("ed")) $("ed").close(); });
-$("edSave").onclick = () => {
-  const entry = {id: E.i === null ? uid() : dayList(E.from)[E.i].id, m:E.m, sets:E.sets, reps:E.reps, band:E.band};
-  if (E.ex) entry.ex = E.ex;
-  if (E.i !== null) takeEntry(E.from, E.i);
-  putEntry(E.ds, entry);
-  if (!$("c-" + E.ds)) buildGrid();
-  $("ed").close(); save(); renderWeek(); renderGrid();
-  const nm = E.ex || E.m;
-  toast(E.i === null ? `${nm} added to ${longDate(E.ds)}` : (E.ds !== E.from ? `${nm} moved to ${longDate(E.ds)}` : "Saved"));
-};
-$("edDel").onclick = () => {
-  takeEntry(E.from, E.i);
-  $("ed").close(); save(); renderWeek(); renderGrid(); toast(`${E.ex || E.m} removed`);
-};
-
-function planText(){
-  const lines = [`Week of ${weekLabel(S.sel)}`, ""];
-  weekDates(S.sel).forEach(ds => {
-    const l = dayList(ds);
-    if (!l.length) return;
-    const sets = l.reduce((a,e) => a + e.sets, 0), er = l.reduce((a,e) => a + entryER(e), 0);
-    lines.push(`${longDate(ds)} (${sets} sets, ${fmt(r1(er))} ER)`);
-    l.forEach(e => lines.push(`  ${e.m}${e.ex ? " – " + e.ex : ""}: ${e.sets}×${e.reps} @ ${band(e.band).label} = ${fmt(r1(entryER(e)))} ER`));
-    lines.push("");
-  });
-  const all = weekDates(S.sel).flatMap(dayList);
-  lines.push("Per week");
-  MUSCLES.forEach(m => {
-    const es = all.filter(e => e.m === m);
-    if (es.length) lines.push(`  ${m}: ${es.reduce((a,e) => a + e.sets, 0)} sets, ${fmt(r1(es.reduce((a,e) => a + entryER(e), 0)))} effective reps`);
-  });
-  return lines.join("\n");
+  const day = open && S.weeks[open.w][open.d], ex = day && day.ex[open.i];
+  if (!ex) { editing = false; $("dlg").innerHTML = ""; return; }
+  const er = ex.sets.reduce((s, r) => s + erOf(r), 0);
+  const last = open.i === day.ex.length - 1;
+  $("dlg").innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-label="Edit ${esc(ex.name)}">
+    <div class="shead"><h3>${esc(ex.name)}<button class="x" data-act="close" aria-label="Close">×</button></h3>
+      <div class="emus">Week ${open.w + 1} · ${WD[open.d]} · ${ex.sets.length} sets · <b style="color:var(--accent)">${er}</b> effective reps</div></div>
+    <div class="sbody"><div class="form">
+      <div>
+        <div class="lbl">Sets · RIR (reps in reserve)</div>
+        ${ex.sets.map((r, s) => `<div class="rirrow" style="margin-top:6px">
+          <span style="width:46px;font-size:13px;font-weight:600">Set ${s + 1}</span>
+          ${[0,1,2,3,4].map(v => `<button class="pill${r === v ? " sel" : ""}" data-act="setrir" data-s="${s}" data-r="${v}" aria-label="Set ${s + 1} RIR ${v}">${v}</button>`).join("")}
+          <span class="eer">${erOf(r)} ER</span>
+          <button class="pill" style="color:var(--bad)" data-act="rmset" data-s="${s}" aria-label="Remove set ${s + 1}">×</button>
+        </div>`).join("")}
+        <button class="add" style="width:100%;margin-top:8px" data-act="edaddset">+ Add set</button>
+      </div>
+      <div><div class="lbl">Main muscle</div>
+        <select class="inp" data-act="muscle">${MUSCLES.map(m => `<option${m === ex.muscle ? " selected" : ""}>${m}</option>`).join("")}</select></div>
+      <div><div class="lbl">Also works ½ <span style="text-transform:none;font-weight:500">(half a set each)</span></div>
+        <div class="chips" style="margin-top:4px">${MUSCLES.filter(m => m !== ex.muscle && m !== "Other").map(m =>
+          `<button class="chip${(ex.also || []).includes(m) ? " on" : ""}" data-act="also" data-m="${esc(m)}" aria-pressed="${(ex.also || []).includes(m)}">${m}</button>`).join("")}</div></div>
+      <div class="row">
+        <button class="btn" data-act="up" ${open.i === 0 ? "disabled" : ""}>↑ Move up</button>
+        <button class="btn" data-act="down" ${last ? "disabled" : ""}>↓ Move down</button>
+        <button class="btn danger" data-act="delex">Remove exercise</button>
+      </div>
+    </div></div>
+    <div class="sfoot"><button class="btn pri" data-act="done">Done</button></div>
+  </div></div>`;
 }
 
-function toast(t){
-  const el = $("toast"); el.textContent = t; el.classList.add("on");
-  clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("on"), 1800);
+function renderWeek(week, w){
+  const all = week.flatMap(d => d.ex);
+  const sets = all.reduce((n, e) => n + e.sets.length, 0);
+  const trained = week.filter(d => d.ex.length).length;
+  return `<section class="week">
+    <div class="whead"><h2>Week ${w + 1}</h2>
+      <span>${trained} training day${trained === 1 ? "" : "s"} · ${sets} sets</span></div>
+    <div class="days">${week.map((day, d) => renderDay(day, w, d)).join("")}</div>
+    ${renderWeekSummary(week)}
+  </section>`;
 }
 
-function update(){ renderCalc(); renderWeek(); renderGrid(); save(); }
-
-function stepper(wrap, input, key, lo, hi){
-  wrap.querySelectorAll("button").forEach(b => b.onclick = () => {
-    S.calc[key] = Math.max(lo, Math.min(hi, S.calc[key] + +b.dataset.d));
-    renderCalc(); save();
-  });
-  input.oninput = () => {
-    const v = parseInt(input.value, 10);
-    if (Number.isFinite(v) && v >= lo && v <= hi){ S.calc[key] = v; renderCalc(); save(); }
-  };
-  input.onblur = () => { input.value = S.calc[key]; };
+function renderDay(day, w, d){
+  const rows = byMuscle(day.ex);
+  const sets = day.ex.reduce((n, e) => n + e.sets.length, 0);
+  return `<div class="day${day.ex.length ? "" : " rest"}">
+    <div class="dhead">
+      <span class="dname">${WD[d]}</span>
+      <input class="dlabel" data-label="${w},${d}" value="${esc(day.label)}" placeholder="${day.ex.length ? "Name this day" : "Rest"}" aria-label="Name for week ${w + 1} ${WD[d]}">
+      ${day.ex.length ? `<button class="dmenu" data-act="daymenu" data-w="${w}" data-d="${d}" aria-label="Copy or clear ${WD[d]}">⋯</button>` : ""}
+    </div>
+    ${day.ex.map((ex, i) => renderEx(ex, w, d, i)).join("")}
+    <button class="add" data-act="pick" data-w="${w}" data-d="${d}">+ Exercise</button>
+    ${rows.length ? `<table class="dtab"><thead><tr><th>Muscle</th><th>Sets</th><th>ER</th></tr></thead><tbody>
+      ${rows.map(([m, o]) => {
+        const b = sessionBand(o.er);
+        const many = o.sets > SESSION_SETS_MAX;
+        return `<tr><td>${esc(m)}</td><td class="${many ? "b-above" : ""}" title="${many ? "more than " + SESSION_SETS_MAX + " sets in one session" : ""}">${fmt(o.sets)}</td><td class="b-${b}" title="${BAND_LABEL[b]}">${fmt(o.er)}</td></tr>`;
+      }).join("")}
+      </tbody></table><div class="emus" style="text-align:right">${sets} sets on the floor</div>` : ""}
+  </div>`;
 }
-stepper($("cRepsWrap"), $("cReps"), "reps", 1, 30);
-stepper($("cCustomWrap"), $("cCustom"), "custom", 5, 100);
 
-function showTab(t){
-  S.tab = t; save();
-  $("tWeek").setAttribute("aria-selected", String(t === "week"));
-  $("tCalc").setAttribute("aria-selected", String(t === "calc"));
-  $("pWeek").hidden = t !== "week";
-  $("pCalc").hidden = t !== "calc";
-  if (t === "calc") renderCalc();
-}
-$("tWeek").onclick = () => showTab("week");
-$("tCalc").onclick = () => showTab("calc");
-
-$("wPrev").onclick = () => selectWeek(addDays(S.sel, -7), true);
-$("wNext").onclick = () => selectWeek(addDays(S.sel, 7), true);
-$("mPrev").onclick = () => scrollMonths(-1);
-$("mNext").onclick = () => scrollMonths(1);
-$("mToday").onclick = () => { selectWeek(THIS_MON, false); scrollToDs(addDays(THIS_MON, -7), true); };
-$("calScroll").addEventListener("scroll", updateMonthLabel, {passive:true});
-
-$("copy").onclick = async () => {
-  try { await navigator.clipboard.writeText(planText()); toast("Week copied"); }
-  catch(e) { toast("Copy blocked by the browser"); }
-};
-$("repeat").onclick = () => {
-  const src = weekDates(S.sel);
-  if (!src.some(ds => dayList(ds).length)) { toast("This week is empty"); return; }
-  const ans = prompt(`Copy the week of ${weekLabel(S.sel)} onto how many following weeks?`, "3");
-  if (ans === null) return;
-  const n = parseInt(ans, 10);
-  if (!Number.isFinite(n) || n < 1 || n > 26) { toast("Pick 1 to 26 weeks"); return; }
-  const busy = [];
-  for (let k = 1; k <= n; k++) if (weekDates(addDays(S.sel, 7*k)).some(ds => dayList(ds).length)) busy.push(weekLabel(addDays(S.sel, 7*k)));
-  if (busy.length && !confirm(`These weeks already have entries and will be replaced:\n${busy.join("\n")}`)) return;
-  for (let k = 1; k <= n; k++){
-    src.forEach(ds => {
-      const to = addDays(ds, 7*k);
-      const l = dayList(ds);
-      if (l.length) S.plan[to] = l.map(e => Object.assign({}, e, {id:uid()}));
-      else delete S.plan[to];
-    });
+function renderEx(ex, w, d, i){
+  const er = ex.sets.reduce((s, r) => s + erOf(r), 0);
+  const on = isOpen(w, d, i) && !editing;
+  const helpers = credits(ex).slice(1).map(([m]) => m);
+  let html = `<div class="ex${on ? " open" : ""}">
+    <button class="ehead" data-act="toggle" data-w="${w}" data-d="${d}" data-i="${i}" aria-haspopup="dialog">
+      <div class="ename">${esc(ex.name)}</div>
+      <div class="emus">${esc(ex.muscle)}${helpers.length ? ` <i>+ ½ ${helpers.map(esc).join(", ")}</i>` : ""}</div>
+    </button>
+    <div class="sets">
+      ${ex.sets.map((r, s) => `<button class="pill${on && selSet === s ? " sel" : ""}" data-act="set" data-w="${w}" data-d="${d}" data-i="${i}" data-s="${s}" aria-label="Set ${s + 1}, RIR ${r}">${r}</button>`).join("")}
+      <button class="pill plus" data-act="addset" data-w="${w}" data-d="${d}" data-i="${i}" aria-label="Add a set to ${esc(ex.name)}">+</button>
+      <span class="eer"><b>${er}</b> ER</span>
+    </div>`;
+  if (on && selSet !== null && ex.sets[selSet] !== undefined) {
+    const s = selSet;
+    html += `<div class="edit">
+      <div class="lbl">Set ${s + 1} · RIR</div>
+      <div class="rirrow">
+        ${[0,1,2,3,4].map(r => `<button class="pill${ex.sets[s] === r ? " sel" : ""}" data-act="rir" data-r="${r}">${r}</button>`).join("")}
+        <button class="pill" style="color:var(--bad)" data-act="delset" aria-label="Remove set ${s + 1}">×</button>
+      </div>
+      ${ex.sets.length > 1 ? `<button class="btn" style="min-height:28px;padding:2px 8px;font-size:12px;align-self:flex-start" data-act="allrir">All sets RIR ${ex.sets[s]}</button>` : ""}
+    </div>`;
   }
-  if (!$("c-" + addDays(S.sel, 7*n))) buildGrid();
-  save(); renderGrid();
-  toast(`Copied onto ${n} week${n > 1 ? "s" : ""}`);
-};
-function renderTemplates(){
-  $("tpls").innerHTML = TEMPLATES.map(t => {
-    const sets = t.plan[0].reduce((a, [, n]) => a + n, 0);
-    return `<button type="button" class="tpl" data-t="${t.id}"><b>${t.name}</b><span>${t.days.map(d => WD[d]).join(" · ")}</span><span>${sets} sets · ≈${minutes(sets)} a session</span></button>`;
-  }).join("");
+  return html + `</div>`;
 }
-$("tpls").addEventListener("click", ev => {
-  const btn = ev.target.closest(".tpl"); if (!btn) return;
-  const t = TEMPLATES.find(x => x.id === btn.dataset.t);
-  const dates = weekDates(S.sel);
-  if (dates.some(ds => dayList(ds).length) && !confirm(`Replace the week of ${weekLabel(S.sel)} with ${t.name}?`)) return;
-  dates.forEach(ds => delete S.plan[ds]);
-  const seen = {};
-  t.days.forEach((d, k) => t.plan[k].forEach(([m, sets]) => {
-    const n = seen[m] = (seen[m] || 0) + 1;
-    putEntry(dates[d], {id:uid(), m, ex:EX[m][(n - 1) % EX[m].length], sets, reps:SMALL.includes(m) ? 12 : 8, band:"r13"});
-  }));
-  save(); renderWeek(); renderGrid();
-  toast(`${t.name} added · Repeat week… to carry it forward`);
+
+function renderWeekSummary(week){
+  const all = week.flatMap(d => d.ex);
+  if (!all.length) return "";
+  const rows = byMuscle(all);
+  const freq = m => week.filter(d => byMuscle(d.ex).some(([mm, o]) => mm === m && o.sets >= 1)).length;
+  const missing = MUSCLES.filter(m => m !== "Other" && m !== "Core" && !rows.some(([mm]) => mm === m));
+  return `<div class="wsum">
+    <div class="lbl" style="margin-bottom:6px">Sets per muscle this week</div>
+    <div class="wgrid">${rows.map(([m, o]) => {
+      const b = weekBand(o.sets);
+      return `<div class="mcard b-${b}"><span>${esc(m)}</span><b>${fmt(o.sets)}</b>
+        <small>${BAND_LABEL[b]} · ${fmt(o.er)} ER · ${freq(m)}×/wk</small></div>`;
+    }).join("")}</div>
+    ${missing.length ? `<p class="legend">Not trained: ${missing.join(", ")}.</p>` : ""}
+    <p class="legend">Green 10–16 sets · amber 5–9 or over 16 · red under 5. ½-credit sets included, so muscles don't add up to the week's total.</p>
+  </div>`;
+}
+
+/* ---------- picker ---------- */
+function openPicker(w, d){
+  picker = { w, d, q: "", group: null, chosen: [], creating: false, form: { name: "", muscle: "Chest", also: [] } };
+  renderPicker();
+  setTimeout(() => { const el = $("pq"); if (el && window.matchMedia("(min-width:640px)").matches) el.focus(); }, 0);
+}
+function closeDlg(){
+  const was = editing;
+  picker = null; editing = false; $("dlg").innerHTML = "";
+  if (was) { open = null; selSet = null; render(); }
+}
+
+function renderPicker(){
+  const p = picker;
+  if (!p) return;
+  if (p.creating) return renderCreate();
+  const lib = library();
+  const q = p.q.trim().toLowerCase();
+  const list = lib.filter(e => (!q || e.name.toLowerCase().includes(q)) && (!p.group || e.muscle === p.group));
+  const groups = MUSCLES.filter(m => lib.some(e => e.muscle === m));
+  let last = null, items = "";
+  for (const e of list) {
+    if (e.muscle !== last) { items += `<li class="grp">${esc(e.muscle)}</li>`; last = e.muscle; }
+    const on = p.chosen.includes(e.name);
+    items += `<li><button class="${on ? "on" : ""}" data-act="choose" data-n="${esc(e.name)}">
+      <span class="tick">${on ? "✓" : ""}</span>
+      <span><span class="nm">${esc(e.name)}</span><br><span class="mu">${esc(e.muscle)}${e.also.length ? " · ½ " + e.also.map(esc).join(", ") : ""}</span></span></button></li>`;
+  }
+  $("dlg").innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-label="Add exercises">
+    <div class="shead">
+      <h3>Add to week ${p.w + 1} · ${WD[p.d]}<button class="x" data-act="close" aria-label="Close">×</button></h3>
+      <input id="pq" class="inp" placeholder="Search exercises" value="${esc(p.q)}" autocomplete="off">
+      <div class="hscroll"><button class="chip${!p.group ? " on" : ""}" data-act="group" data-m="">All</button>
+        ${groups.map(m => `<button class="chip${p.group === m ? " on" : ""}" data-act="group" data-m="${esc(m)}">${m}</button>`).join("")}</div>
+    </div>
+    <div class="sbody">
+      <ul class="lib">${items || `<li class="grp">No match</li>`}</ul>
+      <button class="add" style="width:100%;margin:8px 0" data-act="create">+ New exercise${p.q.trim() ? ` “${esc(p.q.trim())}”` : ""}</button>
+    </div>
+    <div class="sfoot">
+      <button class="btn" data-act="close">Cancel</button>
+      <button class="btn pri" data-act="addchosen" ${p.chosen.length ? "" : "disabled"}>Add ${p.chosen.length || ""} · ${DEFAULT_SETS} sets @ RIR ${DEFAULT_RIR}</button>
+    </div>
+  </div></div>`;
+  const inp = $("pq");
+  inp.addEventListener("input", () => {
+    p.q = inp.value; const pos = inp.selectionStart;
+    renderPicker(); const n = $("pq"); n.focus(); n.setSelectionRange(pos, pos);
+  });
+}
+
+function renderCreate(){
+  const f = picker.form;
+  const flat = v => v.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const similar = f.name.trim() && library().find(e => flat(e.name) === flat(f.name));
+  $("dlg").innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-label="New exercise">
+    <div class="shead"><h3>New exercise<button class="x" data-act="close" aria-label="Close">×</button></h3></div>
+    <div class="sbody"><div class="form">
+      <div><div class="lbl">Name</div><input id="fn" class="inp" value="${esc(f.name)}" placeholder="e.g. Seal Row" autocomplete="off"></div>
+      ${similar ? `<div class="warnline">“${esc(similar.name)}” is already in the list.</div>` : ""}
+      <div><div class="lbl">Main muscle</div>
+        <select id="fm" class="inp">${MUSCLES.map(m => `<option${m === f.muscle ? " selected" : ""}>${m}</option>`).join("")}</select></div>
+      <div><div class="lbl">Also works ½ <span style="text-transform:none;font-weight:500">(optional, half a set each)</span></div>
+        <div class="chips" style="margin-top:4px">${MUSCLES.filter(m => m !== f.muscle && m !== "Other").map(m =>
+          `<button class="chip${f.also.includes(m) ? " on" : ""}" data-act="falso" data-m="${esc(m)}">${m}</button>`).join("")}</div></div>
+    </div></div>
+    <div class="sfoot">
+      <button class="btn" data-act="back">Back</button>
+      <button class="btn pri" data-act="savenew" ${f.name.trim() && !similar ? "" : "disabled"}>Create and select</button>
+    </div>
+  </div></div>`;
+  const n = $("fn");
+  n.addEventListener("input", () => { f.name = n.value; const pos = n.selectionStart; renderCreate(); const m = $("fn"); m.focus(); m.setSelectionRange(pos, pos); });
+  $("fm").addEventListener("change", e => { f.muscle = e.target.value; f.also = f.also.filter(m => m !== f.muscle); renderCreate(); });
+}
+
+/* ---------- day menu (copy / clear) ---------- */
+function openDayMenu(w, d){
+  const day = S.weeks[w][d];
+  const opts = [];
+  S.weeks.forEach((wk, tw) => wk.forEach((_, td) => { if (tw !== w || td !== d) opts.push([tw, td]); }));
+  $("dlg").innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-label="Day options">
+    <div class="shead"><h3>Week ${w + 1} · ${WD[d]}<button class="x" data-act="close" aria-label="Close">×</button></h3></div>
+    <div class="sbody"><div class="form">
+      <div class="lbl">Copy this day to</div>
+      <div class="chips">${opts.map(([tw, td]) => {
+        const busy = S.weeks[tw][td].ex.length;
+        return `<button class="chip" data-act="copyday" data-from="${w},${d}" data-to="${tw},${td}" title="${busy ? "replaces what is there" : ""}">W${tw + 1} ${WD[td]}${busy ? " •" : ""}</button>`;
+      }).join("")}</div>
+      <div class="emus">• already has exercises, the copy replaces them.</div>
+      <div class="row" style="margin-top:6px"><button class="btn danger" data-act="clearday" data-from="${w},${d}">Clear ${WD[d]} (${day.ex.length} exercise${day.ex.length === 1 ? "" : "s"})</button></div>
+    </div></div>
+  </div></div>`;
+}
+
+/* ---------- export ---------- */
+function planText(){
+  const out = [];
+  S.weeks.forEach((week, w) => {
+    out.push(`WEEK ${w + 1}`);
+    week.forEach((day, d) => {
+      if (!day.ex.length) return;
+      out.push(`${WD[d]}${day.label ? " — " + day.label : ""}`);
+      for (const ex of day.ex) {
+        const same = ex.sets.every(r => r === ex.sets[0]);
+        out.push(`  ${ex.name}: ${ex.sets.length} sets @ RIR ${same ? ex.sets[0] : ex.sets.join("/")}`);
+      }
+    });
+    const rows = byMuscle(week.flatMap(d => d.ex));
+    if (rows.length) out.push("  Week sets: " + rows.map(([m, o]) => `${m} ${fmt(o.sets)}`).join(", "));
+    out.push("");
+  });
+  return out.join("\n").trim();
+}
+
+function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 1800); }
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const act = b.dataset.act;
+  const w = +b.dataset.w, d = +b.dataset.d, i = +b.dataset.i;
+  const cur = open && S.weeks[open.w][open.d].ex[open.i];
+
+  switch (act) {
+    case "scrim": if (e.target === b) closeDlg(); return;
+    case "close": closeDlg(); return;
+    case "pick": openPicker(w, d); return;
+    case "group": picker.group = b.dataset.m || null; renderPicker(); return;
+    case "choose": {
+      const n = b.dataset.n, c = picker.chosen;
+      picker.chosen = c.includes(n) ? c.filter(x => x !== n) : [...c, n];
+      renderPicker(); return;
+    }
+    case "create": picker.creating = true; picker.form = { name: picker.q.trim(), muscle: picker.group || "Chest", also: [] }; renderPicker(); setTimeout(() => $("fn")?.focus(), 0); return;
+    case "back": picker.creating = false; renderPicker(); return;
+    case "falso": { const f = picker.form, m = b.dataset.m; f.also = f.also.includes(m) ? f.also.filter(x => x !== m) : [...f.also, m]; renderCreate(); return; }
+    case "savenew": {
+      const f = picker.form;
+      S.custom.push({ name: f.name.trim(), muscle: f.muscle, also: [...f.also] });
+      picker.chosen.push(f.name.trim()); picker.creating = false; picker.q = ""; picker.group = null;
+      save(); renderPicker(); return;
+    }
+    case "addchosen": {
+      const lib = library(), day = S.weeks[picker.w][picker.d];
+      for (const n of picker.chosen) {
+        const x = lib.find(e => e.name === n);
+        if (x) day.ex.push({ id: uid(), name: x.name, muscle: x.muscle, also: [...x.also], sets: Array(DEFAULT_SETS).fill(DEFAULT_RIR) });
+      }
+      closeDlg(); render(); return;
+    }
+    case "toggle": open = { w, d, i }; selSet = null; editing = true; render(); renderEditor(); return;
+    case "done": closeDlg(); return;
+    case "set": {
+      const s = +b.dataset.s; editing = false;
+      if (isOpen(w, d, i) && selSet === s) selSet = null; else { open = { w, d, i }; selSet = s; }
+      render(); return;
+    }
+    case "addset": {
+      const ex = S.weeks[w][d].ex[i];
+      ex.sets.push(ex.sets.length ? ex.sets[ex.sets.length - 1] : DEFAULT_RIR);
+      render(); return;
+    }
+    case "rir": cur.sets[selSet] = +b.dataset.r; render(); return;
+    case "setrir": cur.sets[+b.dataset.s] = +b.dataset.r; render(); return;
+    case "rmset":
+      cur.sets.splice(+b.dataset.s, 1);
+      if (!cur.sets.length) { S.weeks[open.w][open.d].ex.splice(open.i, 1); editing = false; $("dlg").innerHTML = ""; open = null; }
+      render(); return;
+    case "edaddset": cur.sets.push(cur.sets.length ? cur.sets[cur.sets.length - 1] : DEFAULT_RIR); render(); return;
+    case "allrir": cur.sets = cur.sets.map(() => cur.sets[selSet]); render(); return;
+    case "delset":
+      cur.sets.splice(selSet, 1);
+      if (!cur.sets.length) { S.weeks[open.w][open.d].ex.splice(open.i, 1); open = null; }
+      selSet = null; render(); return;
+    case "also": {
+      const m = b.dataset.m, a = cur.also || [];
+      cur.also = a.includes(m) ? a.filter(x => x !== m) : [...a, m];
+      render(); return;
+    }
+    case "up": case "down": {
+      const list = S.weeks[open.w][open.d].ex, j = open.i + (act === "up" ? -1 : 1);
+      [list[open.i], list[j]] = [list[j], list[open.i]]; open.i = j; render(); return;
+    }
+    case "delex": S.weeks[open.w][open.d].ex.splice(open.i, 1); open = null; selSet = null; editing = false; $("dlg").innerHTML = ""; render(); return;
+    case "daymenu": openDayMenu(w, d); return;
+    case "copyday": {
+      const [fw, fd] = b.dataset.from.split(",").map(Number), [tw, td] = b.dataset.to.split(",").map(Number);
+      const src = S.weeks[fw][fd];
+      S.weeks[tw][td] = { label: src.label, ex: clone(src.ex).map(x => ({ ...x, id: uid() })) };
+      open = null; closeDlg(); render(); toast(`Copied to week ${tw + 1} ${WD[td]}`); return;
+    }
+    case "clearday": {
+      const [fw, fd] = b.dataset.from.split(",").map(Number);
+      S.weeks[fw][fd] = { label: "", ex: [] }; open = null; closeDlg(); render(); return;
+    }
+    case "copyweek":
+      if (S.weeks[1].some(d => d.ex.length) && !confirm("Replace everything in week 2 with a copy of week 1?")) return;
+      S.weeks[1] = clone(S.weeks[0]).map(day => ({ ...day, ex: day.ex.map(x => ({ ...x, id: uid() })) }));
+      open = null; render(); toast("Week 1 copied to week 2"); return;
+    case "export": {
+      const t = planText();
+      if (!t || !S.weeks.some(wk => wk.some(d => d.ex.length))) { toast("Nothing planned yet"); return; }
+      navigator.clipboard?.writeText(t).then(() => toast("Plan copied"), () => prompt("Copy the plan:", t));
+      return;
+    }
+    case "reset":
+      if (!confirm("Clear both weeks? Your own exercises stay in the list.")) return;
+      S.weeks = [emptyWeek(), emptyWeek()]; open = null; render(); return;
+  }
 });
-renderTemplates();
 
-$("clear").onclick = () => {
-  if (!confirm(`Remove every entry from the week of ${weekLabel(S.sel)}?`)) return;
-  weekDates(S.sel).forEach(ds => delete S.plan[ds]);
-  save(); renderWeek(); renderGrid();
-};
-$("reset").onclick = () => {
-  if (!confirm("Reset everything? This removes every week from the calendar and puts the starting plan on this week.")) return;
-  S = defaults(); seedWeek(); buildGrid(); showTab("week"); update();
-  scrollToDs(addDays(THIS_MON, -7), false);
-};
+document.addEventListener("change", e => {
+  if (e.target.dataset.act === "muscle" && open) {
+    const ex = S.weeks[open.w][open.d].ex[open.i];
+    ex.muscle = e.target.value; ex.also = (ex.also || []).filter(m => m !== ex.muscle);
+    render();
+  }
+});
+document.addEventListener("input", e => {
+  const k = e.target.dataset.label;
+  if (k) { const [w, d] = k.split(",").map(Number); S.weeks[w][d].label = e.target.value; save(); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("dlg").innerHTML) closeDlg(); });
 
-let rt;
-addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (S.tab === "calc") renderCalc(); updateMonthLabel(); }, 120); });
-isDesk.addEventListener("change", () => requestAnimationFrame(() => { scrollToDs(addDays(S.sel, -7), false); updateMonthLabel(); }));
-
-if (needSeed){ const keep = S.sel; S.sel = THIS_MON; seedWeek(); S.sel = keep; }
-buildGrid();
-showTab(S.tab);
-update();
-requestAnimationFrame(() => { scrollToDs(addDays(S.sel, -7), false); updateMonthLabel(); });
+render();
 </script>
 </body>
 </html>
