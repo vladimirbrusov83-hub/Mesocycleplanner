@@ -74,7 +74,10 @@ button{font:inherit;color:inherit}
 .brow .tk{position:absolute;top:-1px;bottom:-1px;width:2px;margin-left:-1px;background:var(--ink);z-index:1;opacity:.7}
 .tg{font-size:10px;color:var(--ink-faint);font-weight:600}
 .mline small{font-size:10px;color:var(--ink-faint)}
-.trow{display:grid;grid-template-columns:1fr auto 90px;gap:10px;align-items:center;font-weight:600;font-size:14.5px;padding:2px 0}
+.trow{display:grid;grid-template-columns:1fr 72px auto 72px;gap:8px;align-items:center;font-weight:600;font-size:14.5px;padding:2px 0}
+.trow .dash{color:var(--ink-faint)}
+.tin.cu{border-color:var(--accent);color:var(--accent)}
+.rst{font-size:16px;vertical-align:-1px}
 .trow .now{font-size:12px;color:var(--ink-faint);font-weight:500}
 .tin{height:38px;text-align:center;font-weight:700}
 .bnone{display:block;border:0;background:transparent;padding:4px 0 0;font:500 12px var(--body);color:var(--ink-faint);cursor:pointer;text-align:left}
@@ -130,6 +133,12 @@ button.bnone:hover{color:var(--accent)}
 .exopen .car{transform:rotate(90deg);stroke:var(--accent)}
 .ex:hover .car{stroke:var(--accent)}
 .ex:not(.exopen){padding:5px 7px}
+.mus{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 0 22px}
+.mbtn{border:1px solid var(--line-2);background:var(--panel);border-radius:99px;font:600 11.5px var(--body);color:var(--ink);padding:3px 9px;cursor:pointer;min-height:26px}
+.mbtn.half{color:var(--ink-dim);font-weight:500}
+.mbtn.add{border-style:dashed;color:var(--ink-faint)}
+.mbtn:hover{border-color:var(--accent);color:var(--accent)}
+.mbtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .ex:not(.exopen) .emus{padding-left:22px;font-variant-numeric:tabular-nums}
 .eedit{flex:none;border:0;background:transparent;color:var(--ink-faint);cursor:pointer;font-size:14px;width:24px;height:24px;border-radius:6px;padding:0}
 .eedit:hover{color:var(--accent);background:var(--panel)}
@@ -211,7 +220,8 @@ tr:last-child td{border-bottom:0}
 .wbt{display:grid;grid-template-columns:auto minmax(0,1fr) 170px;gap:8px;align-items:center}
 .wl{font-size:10px;font-weight:700;color:var(--ink-faint);min-width:0}
 .wtr{position:relative;height:16px;background:var(--panel-2);border-radius:4px}
-.wfl{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.wfl{position:absolute;left:0;top:4px;bottom:4px;border-radius:3px}
+.wzn{position:absolute;top:0;bottom:0;background:rgba(21,128,61,.2);border-left:2px solid rgba(21,128,61,.6);border-right:2px solid rgba(21,128,61,.6)}
 .wtk{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px}
 .wv{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .wv b{font:800 17px var(--display)}.wv small{color:var(--ink-dim);font-weight:600}
@@ -266,7 +276,7 @@ tr:last-child td{border-bottom:0}
       <button class="btn danger" data-act="reset">Clear page</button>
     </div>
   </div>
-  <p class="rule">Each set scores <b>5 − RIR</b> effective reps (RIR 0 = 5, RIR 4 = 1; RIR 5+ is a warm-up: no effective reps, not a working set). A lift's <b>Also works ½</b> muscles get half a set and half its effective reps. Default ranges: 20–40 effective reps per muscle per day, 10–16 sets per muscle per week. Set your own weekly numbers with <b>ER targets</b> and the colors follow them.</p>
+  <p class="rule">Each set scores <b>5 − RIR</b> effective reps (RIR 0 = 5, RIR 4 = 1; RIR 5+ is a warm-up: no effective reps, not a working set). A lift's <b>Also works ½</b> muscles get half a set and half its effective reps. Each muscle should get <b>20–40 effective reps</b> on a day you train it (change per muscle with <b>ER ranges</b>); a week’s range is that × the days it is trained.</p>
   <div id="bar" class="bar" role="region" aria-label="Sets and effective reps per muscle"></div>
   <div id="app"></div>
 </div>
@@ -369,26 +379,27 @@ function weekBand(sets){
   if (sets <= WEEK_HIGH) return "in";
   return "above";
 }
-/* ---- your own weekly ER targets: when a muscle has one, every color runs against it ---- */
-const tgt = m => { const t = S.targets && S.targets[m]; return t > 0 ? t : 0; };
-/** ER against a target: under half red, under 90% amber, 90–110% green, over 110% amber. */
-function targetBand(er, t){
-  if (er <= 0) return "none";
-  const r = er / t;
-  if (r < 0.5) return "below";
-  if (r < 0.9) return "low";
-  if (r <= 1.1) return "in";
+/* ---- ER range per muscle per training day: 20–40 unless you set your own.
+   A week's range is that × the days that week trains the muscle. ---- */
+const DEFAULT_RANGE = [SESSION_LOW, SESSION_HIGH];
+const rangeOf = m => { const r = S.ranges && S.ranges[m]; return Array.isArray(r) && r[1] > 0 ? r : DEFAULT_RANGE; };
+const isCustom = m => !!(S.ranges && S.ranges[m]);
+/** Where a number sits against lo–hi: under half of lo red, under lo amber, in range green, over hi amber. */
+function rangeBand(v, lo, hi){
+  if (v <= 0) return "none";
+  if (v < lo / 2) return "below";
+  if (v < lo) return "low";
+  if (v <= hi) return "in";
   return "above";
 }
-/** Week status for a muscle: its ER target if set, the 10–16 sets rule if not. */
-const weekStatus = (m, o) => tgt(m) ? targetBand(o ? o.er : 0, tgt(m)) : weekBand(o ? o.sets : 0);
 /** Days in a week where a muscle gets at least one set. */
 const daysHit = (week, m) => week.filter(d => byMuscle(d.ex).some(([mm, o]) => mm === m && o.sets >= 1)).length;
-/** One session's share of the weekly target: target ÷ the days that week trains it. */
-const sessionTarget = (week, m) => tgt(m) ? tgt(m) / Math.max(1, daysHit(week, m)) : 0;
-const sessionStatus = (week, m, er) => tgt(m) ? targetBand(er, sessionTarget(week, m)) : sessionBand(er);
-const TARGET_LABEL = { none: "", below: "under half of target", low: "under target", in: "on target", above: "over target" };
-const BAND_LABEL = { none: "", below: "below floor", low: "under range", in: "in range", above: "over range" };
+/** A week's ER range for a muscle: the day range × days trained (at least 1). */
+const weekRange = (w, m) => { const d = Math.max(1, daysHit(S.weeks[w], m)), [lo, hi] = rangeOf(m); return [lo * d, hi * d]; };
+const sessionStatus = (m, er) => rangeBand(er, ...rangeOf(m));
+const weekStatus = (m, o, w) => rangeBand(o ? o.er : 0, ...weekRange(w, m));
+const rangeTxt = ([lo, hi]) => `${fmt(lo)}–${fmt(hi)}`;
+const BAND_LABEL = { none: "", below: "far under range", low: "under range", in: "in range", above: "over range" };
 
 /* ---------- state ---------- */
 const KEY = "programPlanner.v2";
@@ -399,7 +410,8 @@ try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
 if (!S || !Array.isArray(S.weeks) || S.weeks.length !== 2) S = { v: 2, weeks: [emptyWeek(), emptyWeek()], custom: [] };
 if (!Array.isArray(S.custom)) S.custom = [];
 if (!Array.isArray(S.muscles)) S.muscles = [];
-if (!S.targets || typeof S.targets !== "object") S.targets = {};
+if (!S.ranges || typeof S.ranges !== "object") S.ranges = {};
+delete S.targets;   // old weekly targets, replaced by per-day ranges
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
 // UI-only state
@@ -479,13 +491,13 @@ function renderDay(day, w, d){
     ${day.ex.map((ex, i) => renderEx(ex, w, d, i)).join("")}
     <button class="add" data-act="pick" data-w="${w}" data-d="${d}">+ Exercise</button>
     ${rows.length && !shown.has(w + "," + d) ? `<button class="mline" data-act="show" data-k="${w},${d}" aria-expanded="false" title="Show the table">
-      <span class="mlh">ER</span>${rows.map(([m, o]) => `<span class="b-${sessionStatus(S.weeks[w], m, o.er)}">${esc(m)} ${fmt(o.er)}${tgt(m) ? `<small>/${fmt(Math.round(sessionTarget(S.weeks[w], m) * 10) / 10)}</small>` : ""}</span>`).join("")}
+      <span class="mlh">ER</span>${rows.map(([m, o]) => `<span class="b-${sessionStatus(m, o.er)}" title="${esc(m)}: ${fmt(o.er)} ER, range ${rangeTxt(rangeOf(m))}">${esc(m)} ${fmt(o.er)}${isCustom(m) ? `<small>/${rangeTxt(rangeOf(m))}</small>` : ""}</span>`).join("")}
       <em>${sets} set${sets === 1 ? "" : "s"} ▸</em></button>` : ""}
     ${rows.length && shown.has(w + "," + d) ? `<button class="mline open" data-act="show" data-k="${w},${d}" aria-expanded="true"><em>Effective reps by muscle ▾</em></button><table class="dtab"><thead><tr><th>Muscle</th><th>Sets</th><th>ER</th></tr></thead><tbody>
       ${rows.map(([m, o]) => {
-        const b = sessionStatus(S.weeks[w], m, o.er), st = sessionTarget(S.weeks[w], m);
+        const b = sessionStatus(m, o.er);
         const many = o.sets > SESSION_SETS_MAX;
-        return `<tr><td>${esc(m)}</td><td class="${many ? "b-above" : ""}" title="${many ? "more than " + SESSION_SETS_MAX + " sets in one session" : ""}">${fmt(o.sets)}</td><td class="b-${b}" title="${st ? TARGET_LABEL[b] : BAND_LABEL[b]}">${fmt(o.er)}${st ? `<small class="tg">/${fmt(Math.round(st * 10) / 10)}</small>` : ""}</td></tr>`;
+        return `<tr><td>${esc(m)}</td><td class="${many ? "b-above" : ""}" title="${many ? "more than " + SESSION_SETS_MAX + " sets in one session" : ""}">${fmt(o.sets)}</td><td class="b-${b}" title="${BAND_LABEL[b]} (${rangeTxt(rangeOf(m))})">${fmt(o.er)}<small class="tg"> /${rangeTxt(rangeOf(m))}</small></td></tr>`;
       }).join("")}
       </tbody></table><div class="emus" style="text-align:right">${sets} working set${sets === 1 ? "" : "s"}</div>` : ""}
   </div>`;
@@ -503,13 +515,18 @@ function renderEx(ex, w, d, i){
     <div class="etop">
       <button class="ehead" data-act="exp" data-id="${ex.id}" aria-expanded="${open}">
         <div class="ename"><svg class="car" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>${esc(ex.name)}</div>
-        ${open ? `<div class="emus">${esc(ex.muscle)}${helpers.length ? ` <i>+ ½ ${helpers.map(esc).join(", ")}</i>` : ""}</div>`
+        ${open ? "" 
                : `<div class="emus">${summary}</div>`}
       </button>
       <span class="eer"><b>${er}</b> ER</span>
       <button class="eedit" data-act="toggle" ${at} aria-label="Edit ${esc(ex.name)}: muscles, order, remove" title="Muscles, order, remove">✎</button>
     </div>
-    ${open ? `<div class="srows" role="group" aria-label="Sets of ${esc(ex.name)}">
+    ${open ? `<div class="emus mus">
+      <button class="mbtn" data-act="mpick" ${at} data-m="${esc(ex.muscle)}" data-main="1" title="Change main muscle">${esc(ex.muscle)}</button>
+      ${helpers.map(h => `<button class="mbtn half" data-act="mpick" ${at} data-m="${esc(h)}" title="Change or remove this ½ muscle">½ ${esc(h)}</button>`).join("")}
+      <button class="mbtn add" data-act="mpick" ${at} data-m="" title="Add a ½ muscle">+ ½</button>
+    </div>
+    <div class="srows" role="group" aria-label="Sets of ${esc(ex.name)}">
       <div class="shint"><span>Set</span><span>RIR</span></div>
       ${ex.sets.map((r, s) => `<div class="srow">
         <span class="sn">${s + 1}</span>
@@ -528,19 +545,16 @@ function renderWeekSummary(week){
   const freq = m => week.filter(d => byMuscle(d.ex).some(([mm, o]) => mm === m && o.sets >= 1)).length;
   const missing = muscles().filter(m => m !== "Other" && m !== "Core" && !rows.some(([mm]) => mm === m));
   const w = S.weeks.indexOf(week), k = String(w);
-  if (!shown.has(k)) return `<button class="wtoggle" data-act="show" data-k="${k}" aria-expanded="false">▸ Week ${w + 1} details: sets, ER and days per muscle</button>`;
+  if (!shown.has(k)) return `<button class="wtoggle" data-act="show" data-k="${k}" aria-expanded="false">▸ Week ${w + 1} details: ER, sets and days per muscle</button>`;
   return `<div class="wsum">
-    <button class="wtoggle in" data-act="show" data-k="${k}" aria-expanded="true">▾ Sets per muscle this week</button>
+    <button class="wtoggle in" data-act="show" data-k="${k}" aria-expanded="true">▾ ER per muscle this week</button>
     <div class="wgrid">${rows.map(([m, o]) => {
-      const b = weekStatus(m, o), t = tgt(m), u = "display:inline;font:600 12px var(--body);color:var(--ink-dim)";
-      return t
-        ? `<div class="mcard b-${b}"><span>${esc(m)}</span><b>${fmt(o.er)} <small style="${u}">/ ${t} ER</small></b>
-            <small>${TARGET_LABEL[b]} · ${fmt(o.sets)} sets · ${freq(m)}×/wk</small></div>`
-        : `<div class="mcard b-${b}"><span>${esc(m)}</span><b>${fmt(o.sets)} <small style="${u}">sets</small></b>
-            <small>${BAND_LABEL[b]} · ${fmt(o.er)} ER · ${freq(m)}×/wk</small></div>`;
+      const b = weekStatus(m, o, w), u = "display:inline;font:600 12px var(--body);color:var(--ink-dim)";
+      return `<div class="mcard b-${b}"><span>${esc(m)}</span><b>${fmt(o.er)} <small style="${u}">/ ${rangeTxt(weekRange(w, m))} ER</small></b>
+            <small>${BAND_LABEL[b]} · ${fmt(o.sets)} sets · ${freq(m)}×/wk</small></div>`;
     }).join("")}</div>
     ${missing.length ? `<p class="legend">Not trained: ${missing.join(", ")}.</p>` : ""}
-    <p class="legend">Muscles with your own ER target: green 90–110% of it, amber under 90% or over 110%, red under half. Others: green 10–16 sets, amber 5–9 or over 16, red under 5. ½-credit sets included, so muscles don't add up to the week's total.</p>
+    <p class="legend">Week range = each muscle's per-day ER range (20–40 unless you changed it) × the days it is trained. Green in range, amber under or over, red under half the low end. ½-credit sets included, so muscles don't add up to the week's total.</p>
   </div>`;
 }
 
@@ -578,59 +592,67 @@ function renderBar(){
   const trained = muscles().filter(m => wk.some(x => x.has(m)));
   const untrained = muscles().filter(m => m !== "Other" && m !== "Core" && !trained.includes(m));
   const folded = !!S.barFolded;
-  const pct = n => Math.min(100, n / BAR_MAX * 100);
-  const zone = `left:${pct(WEEK_LOW)}%;width:${pct(WEEK_HIGH) - pct(WEEK_LOW)}%`;
   const num = (o, key) => fmt(o ? o[key] : 0);
 
   const rows = trained.map(m => {
-    const v = weeks.map(w => wk[w].get(m)), t = tgt(m);
-    const cls = (o, k) => `fl b-${weekStatus(m, o)}${two ? " half" : ""}${two && k ? " w2" : ""}`;
-    if (t) {   // your target: bar is ER, scaled so the target sits at two thirds
-      const top = t * 1.5, p = n => Math.min(100, n / top * 100);
-      const bars = v.map((o, k) => `<span class="${cls(o, k)}" style="width:${p(o ? o.er : 0)}%"></span>`).join("");
-      const main = v.map(o => `<b class="b-${weekStatus(m, o)}">${num(o, "er")}</b>`).join(`<i>·</i>`);
-      const tip = weeks.map((w, k) => `week ${w + 1}: ${num(v[k], "er")} of ${t} ER (${TARGET_LABEL[weekStatus(m, v[k])] || "nothing"}), ${num(v[k], "sets")} sets`).join(" / ");
-      return `<div class="brow" title="${esc(m)}: ${tip}"><span class="nm">${esc(m)}</span>
-        <span class="trk"><span class="zn" style="left:${p(t * 0.9)}%;width:${p(t * 1.1) - p(t * 0.9)}%"></span><span class="tk" style="left:${p(t)}%"></span>${bars}</span>
-        <span class="n">${main}<small>/${t}</small></span><span class="er">${v.map(o => num(o, "sets")).join(" · ")} sets</span></div>`;
-    }
-    const bars = v.map((o, k) => `<span class="${cls(o, k)}" style="width:${pct(o ? o.sets : 0)}%"></span>`).join("");
-    const sets = v.map(o => `<b class="b-${weekStatus(m, o)}">${num(o, "sets")}</b>`).join(`<i>·</i>`);
-    const tip = weeks.map((w, k) => `week ${w + 1}: ${num(v[k], "sets")} sets, ${num(v[k], "er")} ER, ${BAND_LABEL[weekStatus(m, v[k])] || "nothing"}`).join(" / ");
+    const v = weeks.map(w => wk[w].get(m)), rg = weeks.map(w => weekRange(w, m));
+    const hiMax = Math.max(...rg.map(r => r[1])), top = Math.max(hiMax * 1.25, ...v.map(o => o ? o.er : 0));
+    const p = n => Math.min(100, n / top * 100);
+    const [zlo, zhi] = rg[0];
+    const bars = v.map((o, k) => `<span class="fl b-${weekStatus(m, o, weeks[k])}${two ? " half" : ""}${two && k ? " w2" : ""}" style="width:${p(o ? o.er : 0)}%"></span>`).join("");
+    const main = v.map((o, k) => `<b class="b-${weekStatus(m, o, weeks[k])}">${num(o, "er")}</b>`).join(`<i>·</i>`);
+    const tip = weeks.map((w, k) => `week ${w + 1}: ${num(v[k], "er")} ER of ${rangeTxt(rg[k])} (${BAND_LABEL[weekStatus(m, v[k], w)] || "nothing"}), ${num(v[k], "sets")} sets, ${daysHit(S.weeks[w], m)} day(s)`).join(" / ");
     return `<div class="brow" title="${esc(m)}: ${tip}"><span class="nm">${esc(m)}</span>
-      <span class="trk"><span class="zn" style="${zone}"></span>${bars}</span>
-      <span class="n">${sets}<small> sets</small></span><span class="er">${v.map(o => num(o, "er")).join(" · ")} ER</span></div>`;
+      <span class="trk"><span class="zn" style="left:${p(zlo)}%;width:${p(zhi) - p(zlo)}%"></span>${bars}</span>
+      <span class="n">${main}<small>/${rangeTxt(rg[0])}</small></span><span class="er">${v.map(o => num(o, "sets")).join(" · ")} sets</span></div>`;
   }).join("");
 
   $("bar").innerHTML = `<div class="btop">
       <button class="bfold" data-act="barfold" aria-expanded="${!folded}"><svg class="car" viewBox="0 0 24 24" aria-hidden="true" style="${folded ? "" : "transform:rotate(90deg)"}"><path d="M9 6l6 6-6 6"/></svg>
         ${weeks.map(w => `<span class="bt1">${two ? "W" : "Week "}${w + 1}</span> <small>${tot[w].sets} sets · ${tot[w].er} ER</small>`).join(`<span class="bsep"></span>`)}
       </button>
-      <button class="btn tbtn" data-act="targets">ER targets${Object.keys(S.targets).filter(m => tgt(m)).length ? ` · ${Object.keys(S.targets).filter(m => tgt(m)).length}` : ""}</button>
-      ${!folded && trained.length ? `<span class="bkey">${two ? `<span class="bk2">W1·W2 · bars: W1 top, W2 bottom ·</span>` : ""} <span class="zkey"></span> ${Object.keys(S.targets).some(m => tgt(m)) ? "your ER target ±10%, or 10–16 sets" : "10–16 sets a week"}</span>` : ""}
+      <button class="btn tbtn" data-act="targets">ER ranges${Object.keys(S.ranges).length ? ` · ${Object.keys(S.ranges).length} custom` : ""}</button>
+      ${!folded && trained.length ? `<span class="bkey">${two ? `<span class="bk2">W1·W2 · bars: W1 top, W2 bottom ·</span>` : ""} <span class="zkey"></span> week ER range (per-day range × days trained)</span>` : ""}
     </div>
     ${folded ? "" : trained.length ? `<div class="brows${two ? " two" : ""}">
         ${rows}</div>` : `<div class="bnone">Add exercises to a day and each muscle gets a bar here.</div>`}
     ${!folded && untrained.length && trained.length ? `<button class="bnone" data-act="untrained" aria-expanded="${showUntrained}">${showUntrained ? `Not trained: ${untrained.map(esc).join(", ")} ▴` : `+ ${untrained.length} not trained ▸`}</button>` : ""}`;
 }
 
-/* ---------- ER targets sheet ---------- */
+/* ---------- change one muscle on an exercise ---------- */
+function openMusclePick(w, d, i, m, main){
+  const ex = S.weeks[w][d].ex[i];
+  const also = credits(ex).slice(1).map(([x]) => x);
+  const title = main ? "Main muscle" : m ? `Change ½ ${esc(m)}` : "Add a ½ muscle";
+  const opts = muscles().filter(x => main ? true : x !== ex.muscle && x !== "Other" && (x === m || !also.includes(x)));
+  $("dlg").innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-label="${title}">
+    <div class="shead"><h3>${title}<button class="x" data-act="close" aria-label="Close">×</button></h3>
+      <div class="emus">${esc(ex.name)} · ${main ? "every set counts in full here" : "every set counts half a set and half its ER here"}</div></div>
+    <div class="sbody"><div class="form"><div class="chips">
+      ${opts.map(x => `<button class="chip${x === m ? " on" : ""}" data-act="msel" data-at="${w},${d},${i}" data-from="${esc(m)}" data-to="${esc(x)}" data-main="${main ? 1 : ""}">${esc(x)}</button>`).join("")}
+    </div>
+    ${!main && m ? `<div class="row"><button class="btn danger" data-act="msel" data-at="${w},${d},${i}" data-from="${esc(m)}" data-to="" data-main="">Remove ½ ${esc(m)}</button></div>` : ""}
+    </div></div>
+  </div></div>`;
+}
+
+/* ---------- ER ranges sheet ---------- */
 function openTargets(){
-  const wk = S.weeks.map(week => new Map(byMuscle(week.flatMap(d => d.ex))));
   const list = muscles().filter(m => m !== "Other");
-  $("dlg").innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-label="Weekly effective reps targets">
-    <div class="shead"><h3>Weekly ER targets<button class="x" data-act="close" aria-label="Close">×</button></h3>
-      <div class="emus">Effective reps per muscle per week. Once a muscle has a number, its colors and bars run against it: green at 90–110%. A day's share is the target split across the days that week trains the muscle. Leave a muscle empty to keep the 10–16 sets rule.</div></div>
+  $("dlg").innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-label="Effective reps range per training day">
+    <div class="shead"><h3>ER range per day<button class="x" data-act="close" aria-label="Close">×</button></h3>
+      <div class="emus">Effective reps a muscle should get on each day you train it. Default ${rangeTxt(DEFAULT_RANGE)} (the standard hypertrophy range). The week's range is this × the days that week trains the muscle, so 2 days at ${rangeTxt(DEFAULT_RANGE)} = ${rangeTxt(DEFAULT_RANGE.map(v => v * 2))}. Change any muscle; colors everywhere follow.</div></div>
     <div class="sbody"><div class="form">
       ${list.map(m => {
-        const a = wk[0].get(m);
-        return `<label class="trow"><span>${esc(m)}</span>
-          <span class="now">${a ? `now ${fmt(a.er)}` : ""}</span>
-          <input class="inp tin" type="number" inputmode="numeric" min="0" max="999" step="1" data-tm="${esc(m)}" value="${tgt(m) || ""}" placeholder="—" aria-label="Weekly ER target for ${esc(m)}"></label>`;
+        const [lo, hi] = rangeOf(m), c = isCustom(m);
+        return `<div class="trow"><span>${esc(m)}${c ? ` <button class="x rst" data-act="resetrange" data-m="${esc(m)}" aria-label="Reset ${esc(m)} to ${rangeTxt(DEFAULT_RANGE)}" title="Back to ${rangeTxt(DEFAULT_RANGE)}">↺</button>` : ""}</span>
+          <input class="inp tin${c ? " cu" : ""}" type="number" inputmode="numeric" min="0" max="200" data-rm="${esc(m)}" data-k="0" value="${lo}" aria-label="${esc(m)} low end">
+          <span class="dash">–</span>
+          <input class="inp tin${c ? " cu" : ""}" type="number" inputmode="numeric" min="1" max="200" data-rm="${esc(m)}" data-k="1" value="${hi}" aria-label="${esc(m)} high end"></div>`;
       }).join("")}
     </div></div>
     <div class="sfoot">
-      <button class="btn" data-act="cleartargets">Clear all</button>
+      <button class="btn" data-act="cleartargets">All back to ${rangeTxt(DEFAULT_RANGE)}</button>
       <button class="btn pri" data-act="close">Done</button>
     </div>
   </div></div>`;
@@ -672,7 +694,7 @@ function renderChart(){
   const week = C.mode === "week";
 
   el.innerHTML = `<div class="whead"><h2>Effective reps</h2>
-      <span>${week ? "each muscle's week against its target" : "what each training day gives each muscle"}</span></div>
+      <span>${week ? "each muscle's week against its range" : "what each training day gives each muscle"}</span></div>
     <div class="wsum">
       <div class="crow">
         <div class="tabs2" role="tablist">
@@ -686,8 +708,8 @@ function renderChart(){
       </div>
       ${week ? weekBars(weeks, present) : `<div class="cwrap" id="cwrap"><svg id="csvg" role="img" aria-label="Effective reps per training day for ${C.sel.join(", ")}"></svg><div class="tip" id="ctip"></div></div>`}
       <p class="legend">${week
-        ? "Bar = the week's effective reps. Black tick = your ER target (set them with ER targets at the top). Green 90–110% of target; without a target the color follows the 10–16 sets rule."
-        : `One bar per chosen muscle on each day that trains it; other days are left out. ${C.sel.some(m => tgt(m)) ? "Black tick on a bar = that day's share of your weekly target." : `Shaded band: ${SESSION_LOW}–${SESSION_HIGH} effective reps per muscle per session.`} Pick up to ${MAX_LINES} muscles.`}</p>
+        ? "Bar = the week's effective reps. Shaded zone = that week's range: the muscle's per-day ER range × the days it is trained."
+        : `One bar per chosen muscle on each day that trains it; other days are left out. ${C.sel.every(m => !isCustom(m)) ? `Shaded band: ${rangeTxt(DEFAULT_RANGE)} effective reps, the per-day range.` : "Black ticks on a bar = that muscle's per-day range."} Pick up to ${MAX_LINES} muscles.`}</p>
     </div>`;
   // only days that train at least one of the chosen muscles
   if (!week) drawDays(days.filter(x => C.sel.some(m => x.map.get(m)?.er > 0)), C.sel, weeks.length === 2);
@@ -696,15 +718,14 @@ function renderChart(){
 /** Per week: one horizontal bar per trained muscle, week 2 under week 1 when it exists. */
 function weekBars(weeks, present){
   const wk = weeks.map(w => new Map(byMuscle(S.weeks[w].flatMap(d => d.ex))));
-  const top = Math.max(10, ...present.flatMap(m => [...wk.map(x => x.get(m)?.er || 0), tgt(m) * 1.15]));
+  const top = Math.max(10, ...present.flatMap(m => [...wk.map(x => x.get(m)?.er || 0), ...weeks.map(w => weekRange(w, m)[1] * 1.15)]));
   const p = n => Math.min(100, n / top * 100);
   return `<div class="wbars">${present.map(m => {
-    const t = tgt(m);
     return `<div class="wbr"><span class="nm">${esc(m)}</span><div class="wbtracks">${weeks.map((w, k) => {
-      const o = wk[k].get(m), er = o ? o.er : 0, st = weekStatus(m, o);
+      const o = wk[k].get(m), er = o ? o.er : 0, st = weekStatus(m, o, w), [lo, hi] = weekRange(w, m);
       return `<div class="wbt"><span class="wl">${weeks.length > 1 ? "W" + (w + 1) : ""}</span>
-        <span class="wtr"><span class="wfl" style="width:${p(er)}%;background:${STATUS_FILL[st]}"></span>${t ? `<span class="wtk" style="left:${p(t)}%"></span>` : ""}</span>
-        <span class="wv"><b>${fmt(er)}</b>${t ? `<small> / ${t}</small>` : ""} <em class="b-${st}">${t ? TARGET_LABEL[st] : BAND_LABEL[st] ? fmt(o ? o.sets : 0) + " sets" : ""}</em></span></div>`;
+        <span class="wtr"><span class="wzn" style="left:${p(lo)}%;width:${p(hi) - p(lo)}%"></span><span class="wfl" style="width:${p(er)}%;background:${STATUS_FILL[st]}"></span></span>
+        <span class="wv"><b>${fmt(er)}</b><small> / ${rangeTxt([lo, hi])}</small> <em class="b-${st}">${BAND_LABEL[st] || "none"}</em></span></div>`;
     }).join("")}</div></div>`;
   }).join("")}</div>`;
 }
@@ -716,9 +737,8 @@ function drawDays(days, sel, two){
   const W = Math.max(300, wrap.clientWidth), H = W < 560 ? 240 : 290;
   const padL = 34, padR = 8, padT = 22, padB = two ? 42 : 30;
   const iw = W - padL - padR, ih = H - padT - padB;
-  const share = (x, m) => tgt(m) ? sessionTarget(S.weeks[x.w], m) : 0;
-  const anyTarget = sel.some(m => tgt(m));
-  const maxV = Math.max(anyTarget ? 10 : SESSION_HIGH + 5, ...days.flatMap(x => sel.map(m => Math.max(x.map.get(m)?.er || 0, share(x, m) * 1.1))));
+  const anyTarget = sel.some(m => isCustom(m));
+  const maxV = Math.max(anyTarget ? 10 : SESSION_HIGH + 5, ...days.flatMap(x => sel.map(m => Math.max(x.map.get(m)?.er || 0, rangeOf(m)[1] * 1.1))));
   const step = maxV > 120 ? 40 : maxV > 60 ? 20 : 10;
   const top = Math.ceil(maxV / step) * step;
   const y = v => padT + ih - (ih * v) / top;
@@ -736,8 +756,8 @@ function drawDays(days, sel, two){
         g += `<path d="M${bx + 1},${y(0)} v${-(h - 3)} q0,-3 3,-3 h${bw - 8} q3,0 3,3 v${h - 3} z" fill="${colorOf(m)}"/>`;
         if (bw >= 16) g += `<text x="${bx + bw / 2}" y="${y(er) - 4}" text-anchor="middle" font-size="${bw >= 24 ? 11.5 : 10}" font-weight="700" fill="var(--ink)">${fmt(er)}</text>`;
       }
-      const st = er > 0 ? share(x, m) : 0;
-      if (st) g += `<line x1="${bx}" x2="${bx + bw - 1}" y1="${y(st)}" y2="${y(st)}" stroke="var(--ink)" stroke-width="2"/>`;
+      if (er > 0 && anyTarget) for (const v of rangeOf(m))
+        g += `<line x1="${bx}" x2="${bx + bw - 1}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ink)" stroke-width="2"/>`;
     });
     const cx = padL + gw * i + gw / 2;
     g += `<text x="${cx}" y="${padT + ih + 15}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink-dim)">${WD[x.d]}</text>`;
@@ -752,8 +772,8 @@ function drawDays(days, sel, two){
   const show = (i, px) => {
     const x = days[i];
     tip.innerHTML = `<b>${two ? `Week ${x.w + 1} · ` : ""}${WD[x.d]}${S.weeks[x.w][x.d].label ? " · " + esc(S.weeks[x.w][x.d].label) : ""}</b><br>` + sel.map(m => {
-      const er = x.map.get(m)?.er || 0, st = share(x, m);
-      return `<span class="tdot" style="background:${colorOf(m)}"></span>${esc(m)} <b>${fmt(er)}</b>${st ? ` of ${fmt(Math.round(st * 10) / 10)}` : ""} ER`;
+      const er = x.map.get(m)?.er || 0;
+      return `<span class="tdot" style="background:${colorOf(m)}"></span>${esc(m)} <b>${fmt(er)}</b> ER <span style="opacity:.7">(${rangeTxt(rangeOf(m))})</span>`;
     }).join("<br>");
     tip.style.opacity = 1;
     tip.style.left = Math.min(Math.max(0, px + 8), W - tip.offsetWidth) + "px";
@@ -1063,9 +1083,22 @@ document.addEventListener("click", e => {
     case "barfold": S.barFolded = !S.barFolded; save(); renderBar(); return;
     case "untrained": showUntrained = !showUntrained; renderBar(); return;
     case "targets": openTargets(); return;
+    case "mpick": openMusclePick(w, d, i, b.dataset.m, !!b.dataset.main); return;
+    case "msel": {
+      const [aw, ad, ai] = b.dataset.at.split(",").map(Number), ex = S.weeks[aw][ad].ex[ai];
+      const from = b.dataset.from, to = b.dataset.to;
+      if (b.dataset.main) { ex.muscle = to; ex.also = (ex.also || []).filter(x => x !== to); }
+      else {
+        const a = (ex.also || []).filter(x => x !== from);
+        if (to && !a.includes(to)) a.push(to);
+        ex.also = a;
+      }
+      closeDlg(); render(); return;
+    }
     case "cleartargets":
-      if (!confirm("Clear every ER target? Colors go back to the 10–16 sets rule.")) return;
-      S.targets = {}; render(); openTargets(); return;
+      if (!confirm(`Put every muscle back to ${rangeTxt(DEFAULT_RANGE)} ER per day?`)) return;
+      S.ranges = {}; render(); openTargets(); return;
+    case "resetrange": delete S.ranges[b.dataset.m]; render(); openTargets(); return;
     case "daymenu": openDayMenu(w, d); return;
     case "clearday1": {
       const day = S.weeks[w][d];
@@ -1107,10 +1140,14 @@ document.addEventListener("change", e => {
   }
 });
 document.addEventListener("input", e => {
-  const tm = e.target.dataset.tm;
-  if (tm !== undefined) {
-    const v = Math.round(Number(e.target.value));
-    if (v > 0) S.targets[tm] = Math.min(999, v); else delete S.targets[tm];
+  const rm = e.target.dataset.rm;
+  if (rm !== undefined) {
+    const r = [...rangeOf(rm)], v = Math.round(Number(e.target.value));
+    if (e.target.value === "" || !(v >= 0)) return;   // wait for a number
+    r[+e.target.dataset.k] = Math.min(200, v);
+    if (r[0] > r[1]) return;                         // low above high: wait until it makes sense
+    if (r[0] === DEFAULT_RANGE[0] && r[1] === DEFAULT_RANGE[1]) delete S.ranges[rm]; else S.ranges[rm] = r;
+    e.target.closest(".trow").querySelectorAll(".tin").forEach(i => i.classList.toggle("cu", isCustom(rm)));
     render(); return;
   }
   const k = e.target.dataset.label;
