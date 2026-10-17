@@ -532,14 +532,16 @@ function renderBar(){
     const n = o ? o.sets : 0, b = weekBand(n);
     return `<div class="bl"><span class="bw">W${w}</span><span class="bt"><span class="bz" style="${zone}"></span><span class="bf b-${b}" style="width:${Math.min(100, n / BAR_MAX * 100)}%"></span></span><b class="bn b-${b}">${fmt(n)}</b><b class="be${o && o.er ? "" : " z"}">${fmt(o ? o.er : 0)}</b></div>`;
   };
+  // A week with nothing planned yet stays off the bar (week 1 always shows).
+  const weeks = [0, 1].filter(w => w === 0 || S.weeks[w].some(d => d.ex.length));
   $("bar").innerHTML = `<div class="btot">
-      <div><span class="lg">Week 1</span><span class="sm">W1</span><b>${tot[0].sets}</b> sets<i> · <b>${tot[0].er}</b> ER</i></div>
-      <div><span class="lg">Week 2</span><span class="sm">W2</span><b>${tot[1].sets}</b> sets<i> · <b>${tot[1].er}</b> ER</i></div>
+      ${weeks.map(w => `<div><span class="lg">Week ${w + 1}</span><span class="sm">W${w + 1}</span><b>${tot[w].sets}</b> sets<i> · <b>${tot[w].er}</b> ER</i></div>`).join("")}
     </div>
     <div class="bmus">${list.map(m => {
       const a = wk[0].get(m), c = wk[1].get(m);
-      return `<div class="bm${a || c ? "" : " zero"}" title="${esc(m)}: week 1 ${fmt(a ? a.sets : 0)} sets, ${fmt(a ? a.er : 0)} ER · week 2 ${fmt(c ? c.sets : 0)} sets, ${fmt(c ? c.er : 0)} ER">
-        <div class="bmn"><span>${esc(m)}</span><span class="bh">sets</span><span class="bh be">ER</span></div>${line(a, 1)}${line(c, 2)}</div>`;
+      const v = [a, c];
+      return `<div class="bm${weeks.some(w => v[w]) ? "" : " zero"}" title="${esc(m)}: ${weeks.map(w => `week ${w + 1} ${fmt(v[w] ? v[w].sets : 0)} sets, ${fmt(v[w] ? v[w].er : 0)} ER`).join(" · ")}">
+        <div class="bmn"><span>${esc(m)}</span><span class="bh">sets</span><span class="bh be">ER</span></div>${weeks.map(w => line(v[w], w + 1)).join("")}</div>`;
     }).join("")}</div>`;
 }
 
