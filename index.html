@@ -51,9 +51,15 @@ button{font:inherit;color:inherit}
 @media (max-width:560px){.btot .lg{display:none}.btot .sm{display:inline-block}}
 .bmus{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
 .bmus::-webkit-scrollbar{display:none}
-.bm{flex:1 0 84px;max-width:120px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px 6px 4px}
+.bm{flex:1 0 98px;max-width:150px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px 6px 4px}
 .bm.zero{opacity:.55}
-.bmn{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.bmn{display:flex;align-items:baseline;gap:4px;font-size:11px;font-weight:700;line-height:1.3}
+.bmn span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bh{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--ink-faint);width:24px;text-align:right;flex:none}
+.bh.be{width:26px}
+.be{font-size:11.5px;width:26px;text-align:right;flex:none;font-variant-numeric:tabular-nums;color:var(--accent)}
+.bh.be{color:var(--ink-faint)}
+.be.z{color:var(--ink-faint)}
 .bl{display:flex;align-items:center;gap:4px;line-height:1.25}
 .bw{font-size:9px;font-weight:700;color:var(--ink-faint);width:14px;flex:none}
 .bt{position:relative;flex:1;height:5px;background:var(--panel-3);border-radius:3px;overflow:hidden}
@@ -66,7 +72,7 @@ button{font:inherit;color:inherit}
   .btot{font-size:11px;padding-right:6px}
   .btot span.sm{width:22px}
   .btot i{display:none}
-  .bm{flex:0 0 76px}
+  .bm{flex:0 0 104px}
 }
 
 /* Week */
@@ -120,6 +126,7 @@ button{font:inherit;color:inherit}
 .eedit:focus-visible,.mline:focus-visible,.wtoggle:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .mline{display:flex;flex-wrap:wrap;gap:3px 8px;border:0;background:transparent;text-align:left;padding:4px 2px;cursor:pointer;font:600 11.5px var(--body);font-variant-numeric:tabular-nums;border-radius:6px;width:100%}
 .mline:hover{background:var(--panel-2)}
+.mlh{color:var(--ink-faint);font-size:10px;letter-spacing:.4px}
 .mline em{font-style:normal;color:var(--ink-faint);margin-left:auto;font-weight:600}
 .mline.open em{margin-left:0}
 .wtoggle{display:block;width:100%;text-align:left;margin-top:8px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;font:600 13px var(--body);color:var(--ink-dim);cursor:pointer}
@@ -429,7 +436,7 @@ function renderDay(day, w, d){
     ${day.ex.map((ex, i) => renderEx(ex, w, d, i)).join("")}
     <button class="add" data-act="pick" data-w="${w}" data-d="${d}">+ Exercise</button>
     ${rows.length && !shown.has(w + "," + d) ? `<button class="mline" data-act="show" data-k="${w},${d}" aria-expanded="false" title="Show the table">
-      ${rows.map(([m, o]) => `<span class="b-${sessionBand(o.er)}">${esc(m)} ${fmt(o.er)}</span>`).join("")}
+      <span class="mlh">ER</span>${rows.map(([m, o]) => `<span class="b-${sessionBand(o.er)}">${esc(m)} ${fmt(o.er)}</span>`).join("")}
       <em>${sets} set${sets === 1 ? "" : "s"} ▸</em></button>` : ""}
     ${rows.length && shown.has(w + "," + d) ? `<button class="mline open" data-act="show" data-k="${w},${d}" aria-expanded="true"><em>Effective reps by muscle ▾</em></button><table class="dtab"><thead><tr><th>Muscle</th><th>Sets</th><th>ER</th></tr></thead><tbody>
       ${rows.map(([m, o]) => {
@@ -483,7 +490,7 @@ function renderWeekSummary(week){
     <button class="wtoggle in" data-act="show" data-k="${k}" aria-expanded="true">▾ Sets per muscle this week</button>
     <div class="wgrid">${rows.map(([m, o]) => {
       const b = weekBand(o.sets);
-      return `<div class="mcard b-${b}"><span>${esc(m)}</span><b>${fmt(o.sets)}</b>
+      return `<div class="mcard b-${b}"><span>${esc(m)}</span><b>${fmt(o.sets)} <small style="display:inline;font:600 12px var(--body);color:var(--ink-dim)">sets</small></b>
         <small>${BAND_LABEL[b]} · ${fmt(o.er)} ER · ${freq(m)}×/wk</small></div>`;
     }).join("")}</div>
     ${missing.length ? `<p class="legend">Not trained: ${missing.join(", ")}.</p>` : ""}
@@ -523,7 +530,7 @@ function renderBar(){
   const zone = `left:${WEEK_LOW / BAR_MAX * 100}%;width:${(WEEK_HIGH - WEEK_LOW) / BAR_MAX * 100}%`;
   const line = (o, w) => {
     const n = o ? o.sets : 0, b = weekBand(n);
-    return `<div class="bl"><span class="bw">W${w}</span><span class="bt"><span class="bz" style="${zone}"></span><span class="bf b-${b}" style="width:${Math.min(100, n / BAR_MAX * 100)}%"></span></span><b class="bn b-${b}">${fmt(n)}</b></div>`;
+    return `<div class="bl"><span class="bw">W${w}</span><span class="bt"><span class="bz" style="${zone}"></span><span class="bf b-${b}" style="width:${Math.min(100, n / BAR_MAX * 100)}%"></span></span><b class="bn b-${b}">${fmt(n)}</b><b class="be${o && o.er ? "" : " z"}">${fmt(o ? o.er : 0)}</b></div>`;
   };
   $("bar").innerHTML = `<div class="btot">
       <div><span class="lg">Week 1</span><span class="sm">W1</span><b>${tot[0].sets}</b> sets<i> · <b>${tot[0].er}</b> ER</i></div>
@@ -532,7 +539,7 @@ function renderBar(){
     <div class="bmus">${list.map(m => {
       const a = wk[0].get(m), c = wk[1].get(m);
       return `<div class="bm${a || c ? "" : " zero"}" title="${esc(m)}: week 1 ${fmt(a ? a.sets : 0)} sets, ${fmt(a ? a.er : 0)} ER · week 2 ${fmt(c ? c.sets : 0)} sets, ${fmt(c ? c.er : 0)} ER">
-        <div class="bmn">${esc(m)}</div>${line(a, 1)}${line(c, 2)}</div>`;
+        <div class="bmn"><span>${esc(m)}</span><span class="bh">sets</span><span class="bh be">ER</span></div>${line(a, 1)}${line(c, 2)}</div>`;
     }).join("")}</div>`;
 }
 
