@@ -133,6 +133,10 @@ tr:last-child td{border-bottom:0}
 .on .tick{background:var(--accent);border-color:var(--accent)}
 .lib .nm{font-weight:600;font-size:14.5px}
 .lib .mu{font-size:12px;color:var(--ink-dim)}
+.librow{display:flex;align-items:center;gap:6px;padding:6px;border-radius:8px;min-height:44px}
+.librow:hover{background:var(--panel-2)}
+.librow .btn{min-height:30px;padding:3px 10px;font-size:12px}
+.tag{font-size:11px;color:var(--ink-faint);font-weight:600}
 .grp{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--ink-faint);padding:10px 6px 2px}
 .sfoot{border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;align-items:center}
 .sfoot .btn{flex:1;min-height:42px;font-size:14px}
@@ -147,6 +151,7 @@ tr:last-child td{border-bottom:0}
   <div class="top">
     <div class="logo"><div class="mark">P</div><div><b>Program Planner</b><small>Sets · RIR · effective reps</small></div></div>
     <div class="acts">
+      <button class="btn" data-act="openlib">Exercises & muscles</button>
       <button class="btn" data-act="copyweek">Copy week 1 → 2</button>
       <button class="btn" data-act="export">Copy as text</button>
       <button class="btn" data-act="reset">Clear all</button>
@@ -167,8 +172,15 @@ const WEEK_FLOOR = 5, WEEK_LOW = 10, WEEK_HIGH = 16;
 const SESSION_LOW = 20, SESSION_HIGH = 40, SESSION_SETS_MAX = 10;
 const DEFAULT_SETS = 3, DEFAULT_RIR = 2;
 
-const MUSCLES = ["Chest","Back","Front delts","Side delts","Rear delts","Biceps","Triceps",
+const BASE_MUSCLES = ["Chest","Back","Front delts","Side delts","Rear delts","Biceps","Triceps",
   "Quads","Hamstrings","Glutes","Calves","Core","Other"];
+/** Built-in groups plus the ones added by hand, which sit before "Other". */
+const muscles = () => [...BASE_MUSCLES.slice(0, -1), ...(S.muscles || []), "Other"];
+const mRank = m => { const i = muscles().indexOf(m); return i === -1 ? 999 : i; };
+const NEW_GROUP = "__new";
+/** <option>s for a main-muscle select, ending with "+ New muscle group…". */
+const muscleOptions = cur => muscles().map(m => `<option value="${esc(m)}"${m === cur ? " selected" : ""}>${esc(m)}</option>`).join("")
+  + `<option value="${NEW_GROUP}">+ New muscle group…</option>`;
 const WD = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 
 // Preset library from Effective Log lib/seed.ts: [name, main muscle]
@@ -227,7 +239,7 @@ function byMuscle(list){
     }
   }
   return [...map.entries()].filter(([, o]) => o.sets > 0)
-    .sort((a, b) => MUSCLES.indexOf(a[0]) - MUSCLES.indexOf(b[0]));
+    .sort((a, b) => mRank(a[0]) - mRank(b[0]));
 }
 
 function sessionBand(er){
@@ -254,16 +266,20 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
 if (!S || !Array.isArray(S.weeks) || S.weeks.length !== 2) S = { v: 2, weeks: [emptyWeek(), emptyWeek()], custom: [] };
 if (!Array.isArray(S.custom)) S.custom = [];
+if (!Array.isArray(S.muscles)) S.muscles = [];
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
 // UI-only state
 let open = null;        // {w,d,i} exercise being edited
 let selSet = null;      // set index within the open exercise
 let picker = null;      // {w,d, q, group, chosen:Set, creating, form}
+let addingGroup = null;  // which form shows the "new muscle group" box
+let form = null;        // new/edit exercise form: {from:"pick"|"lib", orig, name, muscle, also}
+let libv = null;        // library sheet: {q, group}
 let editing = false;    // exercise editor sheet is open (on `open`)
 
 const library = () => [...PRESETS, ...S.custom].sort((a, b) =>
-  MUSCLES.indexOf(a.muscle) - MUSCLES.indexOf(b.muscle) || a.name.localeCompare(b.name));
+  mRank(a.muscle) - mRank(b.muscle) || a.name.localeCompare(b.name));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
 const $ = id => document.getElementById(id);
@@ -297,10 +313,11 @@ function renderEditor(){
         <button class="add" style="width:100%;margin-top:8px" data-act="edaddset">+ Add set</button>
       </div>
       <div><div class="lbl">Main muscle</div>
-        <select class="inp" data-act="muscle">${MUSCLES.map(m => `<option${m === ex.muscle ? " selected" : ""}>${m}</option>`).join("")}</select></div>
+        <select class="inp" data-act="muscle">${muscleOptions(ex.muscle)}</select>
+        ${groupAdder("edgroup")}</div>
       <div><div class="lbl">Also works ½ <span style="text-transform:none;font-weight:500">(half a set each)</span></div>
-        <div class="chips" style="margin-top:4px">${MUSCLES.filter(m => m !== ex.muscle && m !== "Other").map(m =>
-          `<button class="chip${(ex.also || []).includes(m) ? " on" : ""}" data-act="also" data-m="${esc(m)}" aria-pressed="${(ex.also || []).includes(m)}">${m}</button>`).join("")}</div></div>
+        <div class="chips" style="margin-top:4px">${muscles().filter(m => m !== ex.muscle && m !== "Other").map(m =>
+          `<button class="chip${(ex.also || []).includes(m) ? " on" : ""}" data-act="also" data-m="${esc(m)}" aria-pressed="${(ex.also || []).includes(m)}">${esc(m)}</button>`).join("")}</div></div>
       <div class="row">
         <button class="btn" data-act="up" ${open.i === 0 ? "disabled" : ""}>↑ Move up</button>
         <button class="btn" data-act="down" ${last ? "disabled" : ""}>↓ Move down</button>
@@ -377,7 +394,7 @@ function renderWeekSummary(week){
   if (!all.length) return "";
   const rows = byMuscle(all);
   const freq = m => week.filter(d => byMuscle(d.ex).some(([mm, o]) => mm === m && o.sets >= 1)).length;
-  const missing = MUSCLES.filter(m => m !== "Other" && m !== "Core" && !rows.some(([mm]) => mm === m));
+  const missing = muscles().filter(m => m !== "Other" && m !== "Core" && !rows.some(([mm]) => mm === m));
   return `<div class="wsum">
     <div class="lbl" style="margin-bottom:6px">Sets per muscle this week</div>
     <div class="wgrid">${rows.map(([m, o]) => {
@@ -390,6 +407,25 @@ function renderWeekSummary(week){
   </div>`;
 }
 
+/** Inline "new muscle group" box, shown under a select that picked "+ New muscle group…". */
+function groupAdder(where){
+  if (addingGroup !== where) return "";
+  return `<div class="rirrow" style="margin-top:6px;flex-wrap:nowrap">
+    <input id="ng" class="inp" placeholder="e.g. Forearms, Neck, Adductors" autocomplete="off" maxlength="30">
+    <button class="btn pri" data-act="addgroup" data-where="${where}">Add</button>
+    <button class="btn" data-act="cancelgroup">Cancel</button></div>`;
+}
+/** Adds a muscle group; returns its name, or null when empty or a duplicate is refused. */
+function addGroup(raw){
+  const name = raw.trim().replace(/\s+/g, " ");
+  if (!name) return null;
+  const hit = muscles().find(m => m.toLowerCase() === name.toLowerCase());
+  if (hit) return hit;
+  S.muscles.push(name); save();
+  return name;
+}
+function focusNg(){ setTimeout(() => $("ng")?.focus(), 0); }
+
 /* ---------- picker ---------- */
 function openPicker(w, d){
   picker = { w, d, q: "", group: null, chosen: [], creating: false, form: { name: "", muscle: "Chest", also: [] } };
@@ -398,7 +434,7 @@ function openPicker(w, d){
 }
 function closeDlg(){
   const was = editing;
-  picker = null; editing = false; $("dlg").innerHTML = "";
+  picker = null; editing = false; form = null; libv = null; addingGroup = null; $("dlg").innerHTML = "";
   if (was) { open = null; selSet = null; render(); }
 }
 
@@ -409,7 +445,7 @@ function renderPicker(){
   const lib = library();
   const q = p.q.trim().toLowerCase();
   const list = lib.filter(e => (!q || e.name.toLowerCase().includes(q)) && (!p.group || e.muscle === p.group));
-  const groups = MUSCLES.filter(m => lib.some(e => e.muscle === m));
+  const groups = muscles().filter(m => lib.some(e => e.muscle === m));
   let last = null, items = "";
   for (const e of list) {
     if (e.muscle !== last) { items += `<li class="grp">${esc(e.muscle)}</li>`; last = e.muscle; }
@@ -423,7 +459,7 @@ function renderPicker(){
       <h3>Add to week ${p.w + 1} · ${WD[p.d]}<button class="x" data-act="close" aria-label="Close">×</button></h3>
       <input id="pq" class="inp" placeholder="Search exercises" value="${esc(p.q)}" autocomplete="off">
       <div class="hscroll"><button class="chip${!p.group ? " on" : ""}" data-act="group" data-m="">All</button>
-        ${groups.map(m => `<button class="chip${p.group === m ? " on" : ""}" data-act="group" data-m="${esc(m)}">${m}</button>`).join("")}</div>
+        ${groups.map(m => `<button class="chip${p.group === m ? " on" : ""}" data-act="group" data-m="${esc(m)}">${esc(m)}</button>`).join("")}</div>
     </div>
     <div class="sbody">
       <ul class="lib">${items || `<li class="grp">No match</li>`}</ul>
@@ -442,28 +478,83 @@ function renderPicker(){
 }
 
 function renderCreate(){
-  const f = picker.form;
+  const f = form;
   const flat = v => v.toLowerCase().replace(/[^a-z0-9]/g, "");
-  const similar = f.name.trim() && library().find(e => flat(e.name) === flat(f.name));
-  $("dlg").innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-label="New exercise">
-    <div class="shead"><h3>New exercise<button class="x" data-act="close" aria-label="Close">×</button></h3></div>
+  const similar = f.name.trim() && library().find(e => flat(e.name) === flat(f.name) && e.name !== f.orig);
+  const title = f.orig ? "Edit exercise" : "New exercise";
+  $("dlg").innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-label="${title}">
+    <div class="shead"><h3>${title}<button class="x" data-act="close" aria-label="Close">×</button></h3></div>
     <div class="sbody"><div class="form">
       <div><div class="lbl">Name</div><input id="fn" class="inp" value="${esc(f.name)}" placeholder="e.g. Seal Row" autocomplete="off"></div>
       ${similar ? `<div class="warnline">“${esc(similar.name)}” is already in the list.</div>` : ""}
       <div><div class="lbl">Main muscle</div>
-        <select id="fm" class="inp">${MUSCLES.map(m => `<option${m === f.muscle ? " selected" : ""}>${m}</option>`).join("")}</select></div>
+        <select id="fm" class="inp">${muscleOptions(f.muscle)}</select>
+        ${groupAdder("form")}</div>
       <div><div class="lbl">Also works ½ <span style="text-transform:none;font-weight:500">(optional, half a set each)</span></div>
-        <div class="chips" style="margin-top:4px">${MUSCLES.filter(m => m !== f.muscle && m !== "Other").map(m =>
-          `<button class="chip${f.also.includes(m) ? " on" : ""}" data-act="falso" data-m="${esc(m)}">${m}</button>`).join("")}</div></div>
+        <div class="chips" style="margin-top:4px">${muscles().filter(m => m !== f.muscle && m !== "Other").map(m =>
+          `<button class="chip${f.also.includes(m) ? " on" : ""}" data-act="falso" data-m="${esc(m)}">${esc(m)}</button>`).join("")}</div></div>
+      ${f.orig ? `<div class="emus">Saving also updates “${esc(f.orig)}” wherever it is already planned.</div>` : ""}
     </div></div>
     <div class="sfoot">
       <button class="btn" data-act="back">Back</button>
-      <button class="btn pri" data-act="savenew" ${f.name.trim() && !similar ? "" : "disabled"}>Create and select</button>
+      <button class="btn pri" data-act="savenew" ${f.name.trim() && !similar ? "" : "disabled"}>${f.orig ? "Save" : f.from === "pick" ? "Create and select" : "Create"}</button>
     </div>
   </div></div>`;
   const n = $("fn");
   n.addEventListener("input", () => { f.name = n.value; const pos = n.selectionStart; renderCreate(); const m = $("fn"); m.focus(); m.setSelectionRange(pos, pos); });
-  $("fm").addEventListener("change", e => { f.muscle = e.target.value; f.also = f.also.filter(m => m !== f.muscle); renderCreate(); });
+  $("fm").addEventListener("change", e => {
+    if (e.target.value === NEW_GROUP) { addingGroup = "form"; renderCreate(); focusNg(); return; }
+    f.muscle = e.target.value; f.also = f.also.filter(m => m !== f.muscle); renderCreate();
+  });
+}
+
+/* ---------- my exercises & muscle groups ---------- */
+const MINE = "__mine";
+function openLib(){ libv = { q: "", group: S.custom.length ? MINE : null }; renderLib(); }
+function renderLib(){
+  const v = libv;
+  const q = v.q.trim().toLowerCase();
+  const lib = library();
+  const list = lib.filter(e => (!q || e.name.toLowerCase().includes(q)) && (!v.group || (v.group === MINE ? !e.preset : e.muscle === v.group)));
+  const groups = muscles().filter(m => lib.some(e => e.muscle === m));
+  let last = null, items = "";
+  for (const e of list) {
+    if (e.muscle !== last) { items += `<li class="grp">${esc(e.muscle)}</li>`; last = e.muscle; }
+    items += `<li><div class="librow"><span style="flex:1;min-width:0"><span class="nm">${esc(e.name)}</span><br>
+      <span class="mu">${esc(e.muscle)}${e.also.length ? " · ½ " + e.also.map(esc).join(", ") : ""}</span></span>
+      ${e.preset ? `<span class="tag">built-in</span>` : `<button class="btn" data-act="libedit" data-n="${esc(e.name)}">Edit</button>
+        <button class="btn danger" data-act="libdel" data-n="${esc(e.name)}" aria-label="Delete ${esc(e.name)}">×</button>`}</div></li>`;
+  }
+  $("dlg").innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-label="Exercises and muscle groups">
+    <div class="shead">
+      <h3>Exercises & muscles<button class="x" data-act="close" aria-label="Close">×</button></h3>
+    </div>
+    <div class="sbody"><div class="form" style="padding-bottom:0">
+      <div><div class="lbl">Your muscle groups</div>
+        <div class="chips" style="margin-top:4px">${S.muscles.length ? S.muscles.map(m =>
+          `<span class="chip on" style="display:inline-flex;align-items:center;gap:4px">${esc(m)}<button class="x" style="font-size:16px;color:var(--accent)" data-act="delgroup" data-m="${esc(m)}" aria-label="Delete ${esc(m)}">×</button></span>`).join("")
+          : `<span class="emus">None yet. Built-in: ${BASE_MUSCLES.join(", ")}.</span>`}</div>
+        <div class="rirrow" style="margin-top:6px;flex-wrap:nowrap">
+          <input id="ng" class="inp" placeholder="New muscle group, e.g. Forearms" autocomplete="off" maxlength="30">
+          <button class="btn pri" data-act="addgroup" data-where="lib">Add</button></div>
+      </div>
+      <div><div class="lbl">Exercises · ${S.custom.length} of yours, ${PRESETS.length} built-in</div>
+        <input id="lq" class="inp" style="margin-top:4px" placeholder="Search exercises" value="${esc(v.q)}" autocomplete="off">
+        <div class="hscroll" style="margin-top:6px"><button class="chip${!v.group ? " on" : ""}" data-act="libgroup" data-m="">All</button>
+          ${S.custom.length ? `<button class="chip${v.group === MINE ? " on" : ""}" data-act="libgroup" data-m="${MINE}">Yours · ${S.custom.length}</button>` : ""}
+          ${groups.map(m => `<button class="chip${v.group === m ? " on" : ""}" data-act="libgroup" data-m="${esc(m)}">${esc(m)}</button>`).join("")}</div>
+      </div>
+    </div>
+      <ul class="lib">${items || `<li class="grp">No match</li>`}</ul>
+    </div>
+    <div class="sfoot">
+      <button class="btn" data-act="close">Done</button>
+      <button class="btn pri" data-act="libnew">+ New exercise</button>
+    </div>
+  </div></div>`;
+  const inp = $("lq");
+  inp.addEventListener("input", () => { v.q = inp.value; const pos = inp.selectionStart; renderLib(); const n = $("lq"); n.focus(); n.setSelectionRange(pos, pos); });
+  $("ng").addEventListener("keydown", e => { if (e.key === "Enter") document.querySelector('[data-act=addgroup]').click(); });
 }
 
 /* ---------- day menu (copy / clear) ---------- */
@@ -526,14 +617,55 @@ document.addEventListener("click", e => {
       picker.chosen = c.includes(n) ? c.filter(x => x !== n) : [...c, n];
       renderPicker(); return;
     }
-    case "create": picker.creating = true; picker.form = { name: picker.q.trim(), muscle: picker.group || "Chest", also: [] }; renderPicker(); setTimeout(() => $("fn")?.focus(), 0); return;
-    case "back": picker.creating = false; renderPicker(); return;
-    case "falso": { const f = picker.form, m = b.dataset.m; f.also = f.also.includes(m) ? f.also.filter(x => x !== m) : [...f.also, m]; renderCreate(); return; }
+    case "create": picker.creating = true; form = { from: "pick", orig: null, name: picker.q.trim(), muscle: picker.group || "Chest", also: [] }; renderCreate(); setTimeout(() => $("fn")?.focus(), 0); return;
+    case "back": addingGroup = null; form = null; if (picker) { picker.creating = false; renderPicker(); } else renderLib(); return;
+    case "falso": { const f = form, m = b.dataset.m; f.also = f.also.includes(m) ? f.also.filter(x => x !== m) : [...f.also, m]; renderCreate(); return; }
     case "savenew": {
-      const f = picker.form;
-      S.custom.push({ name: f.name.trim(), muscle: f.muscle, also: [...f.also] });
-      picker.chosen.push(f.name.trim()); picker.creating = false; picker.q = ""; picker.group = null;
-      save(); renderPicker(); return;
+      const f = form, name = f.name.trim(), item = { name, muscle: f.muscle, also: f.also.filter(m => m !== f.muscle) };
+      if (f.orig) {
+        const k = S.custom.findIndex(e => e.name === f.orig);
+        if (k !== -1) S.custom[k] = item;
+        for (const wk of S.weeks) for (const day of wk) for (const x of day.ex)
+          if (x.name === f.orig) { x.name = name; x.muscle = item.muscle; x.also = [...item.also]; }
+      } else S.custom.push(item);
+      form = null; addingGroup = null;
+      if (picker) { picker.chosen.push(name); picker.creating = false; picker.q = ""; picker.group = null; save(); renderPicker(); }
+      else { render(); renderLib(); toast(f.orig ? "Saved" : `Added ${name}`); }
+      return;
+    }
+    case "openlib": openLib(); return;
+    case "libgroup": libv.group = b.dataset.m || null; renderLib(); return;
+    case "libnew": form = { from: "lib", orig: null, name: libv.q.trim(), muscle: libv.group && libv.group !== MINE ? libv.group : "Chest", also: [] }; renderCreate(); setTimeout(() => $("fn")?.focus(), 0); return;
+    case "libedit": {
+      const x = S.custom.find(e => e.name === b.dataset.n);
+      if (x) { form = { from: "lib", orig: x.name, name: x.name, muscle: x.muscle, also: [...x.also] }; renderCreate(); }
+      return;
+    }
+    case "libdel": {
+      const n = b.dataset.n;
+      const planned = S.weeks.flat().reduce((c, day) => c + day.ex.filter(x => x.name === n).length, 0);
+      if (!confirm(`Delete “${n}” from your exercises?${planned ? ` It stays in the ${planned} planned spot${planned === 1 ? "" : "s"} it is already in.` : ""}`)) return;
+      S.custom = S.custom.filter(e => e.name !== n); save(); renderLib(); return;
+    }
+    case "addgroup": {
+      const where = b.dataset.where, g = addGroup($("ng").value);
+      if (!g) { $("ng").focus(); return; }
+      addingGroup = null;
+      if (where === "form") { form.muscle = g; form.also = form.also.filter(m => m !== g); renderCreate(); }
+      else if (where === "edgroup") { cur.muscle = g; cur.also = (cur.also || []).filter(m => m !== g); render(); }
+      else { renderLib(); toast(`Added ${g}`); }
+      return;
+    }
+    case "cancelgroup": addingGroup = null; if (form) renderCreate(); else render(); return;
+    case "delgroup": {
+      const g = b.dataset.m;
+      const uses = S.custom.filter(e => e.muscle === g).length
+        + S.weeks.flat().reduce((c, day) => c + day.ex.filter(x => x.muscle === g).length, 0);
+      if (!confirm(`Delete the muscle group “${g}”?${uses ? ` ${uses} exercise${uses === 1 ? "" : "s"} using it as the main muscle move to Other.` : ""}`)) return;
+      const fix = x => { if (x.muscle === g) x.muscle = "Other"; x.also = (x.also || []).filter(m => m !== g); };
+      S.custom.forEach(fix); S.weeks.flat().forEach(day => day.ex.forEach(fix));
+      S.muscles = S.muscles.filter(m => m !== g);
+      render(); renderLib(); return;
     }
     case "addchosen": {
       const lib = library(), day = S.weeks[picker.w][picker.d];
@@ -606,6 +738,7 @@ document.addEventListener("click", e => {
 
 document.addEventListener("change", e => {
   if (e.target.dataset.act === "muscle" && open) {
+    if (e.target.value === NEW_GROUP) { addingGroup = "edgroup"; render(); focusNg(); return; }
     const ex = S.weeks[open.w][open.d].ex[open.i];
     ex.muscle = e.target.value; ex.also = (ex.also || []).filter(m => m !== ex.muscle);
     render();
@@ -615,7 +748,8 @@ document.addEventListener("input", e => {
   const k = e.target.dataset.label;
   if (k) { const [w, d] = k.split(",").map(Number); S.weeks[w][d].label = e.target.value; save(); }
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && $("dlg").innerHTML) closeDlg(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.id === "ng" && !libv) { e.preventDefault(); document.querySelector("[data-act=addgroup]")?.click(); return; } if (e.key === "Escape" && $("dlg").innerHTML) closeDlg(); });
 
 render();
 </script>
