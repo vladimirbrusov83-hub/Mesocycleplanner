@@ -262,13 +262,59 @@ tr:last-child td{border-bottom:0}
 .warnline{font-size:12.5px;color:var(--warn)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:9px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
 .toast.show{opacity:1}
+
+/* Effective-reps switch and sets-only stepper */
+.sw{display:inline-flex;align-items:center;gap:7px}
+.swt{width:30px;height:18px;border-radius:9px;background:var(--line-2);position:relative;flex:none;transition:background .15s}
+.swt span{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s}
+.sw.on .swt{background:var(--accent)}
+.sw.on .swt span{transform:translateX(12px)}
+.sw:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.stepper{display:flex;align-items:center;gap:8px;margin:6px 0 0 22px;font-size:13px;color:var(--ink-dim)}
+.stepper b{font:800 18px/1 var(--display);color:var(--ink)}
+.stb{width:40px;height:34px;border-radius:8px;border:1px solid var(--line-2);background:var(--panel);font:700 18px/1 var(--body);cursor:pointer;padding:0}
+.stb:hover{border-color:var(--accent);color:var(--accent)}
+.stb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* Print sheet (only exists on paper / PDF) */
+.print{display:none}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap,#dlg,.toast{display:none!important}
+  .print{display:block;color:#000}
+  .phead{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:10px}
+  .phead h1{font:800 22pt/1 var(--display);text-transform:uppercase;margin:0}
+  .phead span{font-size:9.5pt;color:#444}
+  .pweek{margin-bottom:14px}
+  .pweek + .pweek{break-before:page}
+  .pweek h2{font:800 16pt/1 var(--display);text-transform:uppercase;margin:0 0 8px;display:flex;align-items:baseline;gap:10px}
+  .pweek h2 small{font:500 9.5pt var(--body);text-transform:none;color:#444}
+  .pdays{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pday{border:1px solid #bbb;border-radius:6px;padding:6px 8px;break-inside:avoid}
+  .pday h3{font:800 13pt/1.1 var(--display);text-transform:uppercase;margin:0 0 4px;display:flex;gap:6px;align-items:baseline}
+  .pday h3 span{font:600 10pt var(--body);text-transform:none;color:#333}
+  .pday h3 small{margin-left:auto;font:600 9pt var(--body);text-transform:none;color:#555}
+  .pday table{font-size:10pt}
+  .pday td{padding:3px 2px;vertical-align:top;border-bottom:1px solid #ddd}
+  .pday td small{font-size:8.5pt;color:#555}
+  .pm{font-size:8.5pt;color:#444;margin:4px 0 0}
+  .print .r{text-align:right;white-space:nowrap}
+  .psum{margin-top:10px;font-size:10pt;break-inside:avoid}
+  .psum th{color:#444;border-bottom:1px solid #000}
+  .psum td{padding:3px 4px;border-bottom:1px solid #ddd}
+  .prule{font-size:8.5pt;color:#555;margin-top:10px;border-top:1px solid #bbb;padding-top:6px}
+  .prule b{color:#000}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="logo"><div class="mark">P</div><div><b>Program Planner</b><small>Sets · RIR · effective reps</small></div></div>
+    <div class="logo"><div class="mark">P</div><div><b>Program Planner</b><small id="sub">Sets · RIR · effective reps</small></div></div>
     <div class="acts">
+      <button class="btn sw" id="ermode" data-act="ermode" role="switch" aria-checked="true" title="Off = plan and count sets only, no RIR"><span class="swt"><span></span></span>Effective reps</button>
+      <button class="btn" data-act="print" title="Print, or choose Save as PDF in the print dialog">Print / PDF</button>
       <button class="btn" data-act="collapse">Collapse all</button>
       <button class="btn" data-act="expand">Expand all</button>
       <button class="btn" data-act="openlib">Exercises & muscles</button>
@@ -277,10 +323,11 @@ tr:last-child td{border-bottom:0}
       <button class="btn danger" data-act="reset">Clear page</button>
     </div>
   </div>
-  <p class="rule">Each set scores <b>5 − RIR</b> effective reps (RIR 0 = 5, RIR 4 = 1; RIR 5+ is a warm-up: no effective reps, not a working set). A lift's <b>Also works ½</b> muscles get half a set and half its effective reps. Each muscle should get <b>20–40 effective reps</b> on a day you train it (change per muscle with <b>ER ranges</b>); a week’s range is that × the days it is trained.</p>
+  <p class="rule" id="rule"></p>
   <div id="bar" class="bar" role="region" aria-label="Sets and effective reps per muscle"></div>
   <div id="app"></div>
 </div>
+<div id="print" class="print"></div>
 <div id="dlg"></div>
 <div class="toast" id="toast"></div>
 
@@ -344,6 +391,15 @@ const erOf = rir => rir > MAX_RIR ? 0 : Math.max(0, THRESHOLD - rir);
 const working = sets => sets.filter(r => r <= MAX_RIR).length;
 const rirLabel = r => r > MAX_RIR ? "5+" : String(r);
 
+/* ---- Sets-only mode (S.setsOnly): RIR and effective reps are switched off. Every
+   planned set counts, and muscles are scored on sets alone: 10–16 a week, more than
+   10 in one day flagged. RIRs stay stored, so switching back brings them back. ---- */
+const setsOnly = () => !!S.setsOnly;
+const countSets = sets => setsOnly() ? sets.length : working(sets);
+/** The number a muscle is scored on: sets in sets-only mode, otherwise effective reps. */
+const val = o => o ? (setsOnly() ? o.sets : o.er) : 0;
+const unit = () => setsOnly() ? "sets" : "ER";
+
 /** [muscle, credit] pairs: main muscle 1, each helper ½, a helper equal to the
  *  main muscle or listed twice counts once. Same as muscleCredits(). */
 function credits(ex){
@@ -355,7 +411,7 @@ function credits(ex){
 function byMuscle(list){
   const map = new Map();
   for (const ex of list) {
-    const n = working(ex.sets), er = ex.sets.reduce((s, r) => s + erOf(r), 0);
+    const n = countSets(ex.sets), er = ex.sets.reduce((s, r) => s + erOf(r), 0);
     for (const [m, c] of credits(ex)) {
       const o = map.get(m) || { sets: 0, er: 0 };
       o.sets += c * n; o.er += c * er;
@@ -396,9 +452,11 @@ function rangeBand(v, lo, hi){
 /** Days in a week where a muscle gets at least one set. */
 const daysHit = (week, m) => week.filter(d => byMuscle(d.ex).some(([mm, o]) => mm === m && o.sets >= 1)).length;
 /** A week's ER range for a muscle: the day range × days trained (at least 1). */
-const weekRange = (w, m) => { const d = Math.max(1, daysHit(S.weeks[w], m)), [lo, hi] = rangeOf(m); return [lo * d, hi * d]; };
+const weekRange = (w, m) => { if (setsOnly()) return [WEEK_LOW, WEEK_HIGH]; const d = Math.max(1, daysHit(S.weeks[w], m)), [lo, hi] = rangeOf(m); return [lo * d, hi * d]; };
 const sessionStatus = (m, er) => rangeBand(er, ...rangeOf(m));
-const weekStatus = (m, o, w) => rangeBand(o ? o.er : 0, ...weekRange(w, m));
+const weekStatus = (m, o, w) => rangeBand(val(o), ...weekRange(w, m));
+/** A day's color for a muscle: its ER range, or in sets-only mode only a flag over 10 sets. */
+const dayStatus = (m, o) => setsOnly() ? (o.sets > SESSION_SETS_MAX ? "above" : "plain") : sessionStatus(m, o.er);
 const rangeTxt = ([lo, hi]) => `${fmt(lo)}–${fmt(hi)}`;
 const BAND_LABEL = { none: "", below: "far under range", low: "under range", in: "in range", above: "over range" };
 
@@ -435,11 +493,23 @@ const isOpen = (w, d, i) => open && open.w === w && open.d === d && open.i === i
 
 /* ---------- render ---------- */
 function render(){
+  renderMode();
   $("app").innerHTML = S.weeks.map((week, w) => renderWeek(week, w)).join("") + `<section class="week" id="chart"></section>`;
   renderChart();
   renderBar();
   save();
   if (editing) renderEditor();
+}
+
+/** Header switch, subtitle and rule line for the current mode. */
+function renderMode(){
+  const so = setsOnly(), sw = $("ermode");
+  sw.setAttribute("aria-checked", String(!so));
+  sw.classList.toggle("on", !so);
+  $("sub").textContent = so ? "Sets per muscle" : "Sets · RIR · effective reps";
+  $("rule").innerHTML = so
+    ? `Effective reps are <b>off</b>: every set counts as one set, no RIR. A lift's <b>Also works ½</b> muscles get half a set. Each muscle should get <b>10–16 sets a week</b>; more than ${SESSION_SETS_MAX} sets for one muscle in a day is flagged.`
+    : `Each set scores <b>5 − RIR</b> effective reps (RIR 0 = 5, RIR 4 = 1; RIR 5+ is a warm-up: no effective reps, not a working set). A lift's <b>Also works ½</b> muscles get half a set and half its effective reps. Each muscle should get <b>20–40 effective reps</b> on a day you train it (change per muscle with <b>ER ranges</b>); a week’s range is that × the days it is trained.`;
 }
 
 /** The exercise editor: every set's RIR, muscles, order, remove. */
@@ -450,7 +520,7 @@ function renderEditor(){
   const last = open.i === day.ex.length - 1;
   $("dlg").innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-label="Edit ${esc(ex.name)}">
     <div class="shead"><h3>${esc(ex.name)}<button class="x" data-act="close" aria-label="Close">×</button></h3>
-      <div class="emus">Week ${open.w + 1} · ${WD[open.d]} · ${ex.sets.length} set${ex.sets.length === 1 ? "" : "s"} · <b style="color:var(--accent)">${er}</b> effective reps</div></div>
+      <div class="emus">Week ${open.w + 1} · ${WD[open.d]} · ${ex.sets.length} set${ex.sets.length === 1 ? "" : "s"}${setsOnly() ? "" : ` · <b style="color:var(--accent)">${er}</b> effective reps`}</div></div>
     <div class="sbody"><div class="form">
       <div><div class="lbl">Main muscle</div>
         <select class="inp" data-act="muscle">${muscleOptions(ex.muscle)}</select>
@@ -470,7 +540,7 @@ function renderEditor(){
 
 function renderWeek(week, w){
   const all = week.flatMap(d => d.ex);
-  const sets = all.reduce((n, e) => n + working(e.sets), 0);
+  const sets = all.reduce((n, e) => n + countSets(e.sets), 0);
   const trained = week.filter(d => d.ex.length).length;
   return `<section class="week">
     <div class="whead"><h2>Week ${w + 1}</h2>
@@ -482,7 +552,8 @@ function renderWeek(week, w){
 
 function renderDay(day, w, d){
   const rows = byMuscle(day.ex);
-  const sets = day.ex.reduce((n, e) => n + working(e.sets), 0);
+  const sets = day.ex.reduce((n, e) => n + countSets(e.sets), 0);
+  const so = setsOnly();
   return `<div class="day${day.ex.length ? "" : " rest"}">
     <div class="dhead">
       <span class="dname">${WD[d]}</span>
@@ -492,15 +563,17 @@ function renderDay(day, w, d){
     ${day.ex.map((ex, i) => renderEx(ex, w, d, i)).join("")}
     <button class="add" data-act="pick" data-w="${w}" data-d="${d}">+ Exercise</button>
     ${rows.length && !shown.has(w + "," + d) ? `<button class="mline" data-act="show" data-k="${w},${d}" aria-expanded="false" title="Show the table">
-      <span class="mlh">ER</span>${rows.map(([m, o]) => `<span class="b-${sessionStatus(m, o.er)}" title="${esc(m)}: ${fmt(o.er)} ER, range ${rangeTxt(rangeOf(m))}">${esc(m)} ${fmt(o.er)}${isCustom(m) ? `<small>/${rangeTxt(rangeOf(m))}</small>` : ""}</span>`).join("")}
+      <span class="mlh">${so ? "SETS" : "ER"}</span>${rows.map(([m, o]) => so
+        ? `<span class="b-${dayStatus(m, o)}" title="${esc(m)}: ${fmt(o.sets)} sets${o.sets > SESSION_SETS_MAX ? `, more than ${SESSION_SETS_MAX} in one day` : ""}">${esc(m)} ${fmt(o.sets)}</span>`
+        : `<span class="b-${dayStatus(m, o)}" title="${esc(m)}: ${fmt(o.er)} ER, range ${rangeTxt(rangeOf(m))}">${esc(m)} ${fmt(o.er)}${isCustom(m) ? `<small>/${rangeTxt(rangeOf(m))}</small>` : ""}</span>`).join("")}
       <em>${sets} set${sets === 1 ? "" : "s"} ▸</em></button>` : ""}
-    ${rows.length && shown.has(w + "," + d) ? `<button class="mline open" data-act="show" data-k="${w},${d}" aria-expanded="true"><em>Effective reps by muscle ▾</em></button><table class="dtab"><thead><tr><th>Muscle</th><th>Sets</th><th>ER</th></tr></thead><tbody>
+    ${rows.length && shown.has(w + "," + d) ? `<button class="mline open" data-act="show" data-k="${w},${d}" aria-expanded="true"><em>${so ? "Sets" : "Effective reps"} by muscle ▾</em></button><table class="dtab"><thead><tr><th>Muscle</th><th>Sets</th>${so ? "" : "<th>ER</th>"}</tr></thead><tbody>
       ${rows.map(([m, o]) => {
         const b = sessionStatus(m, o.er);
         const many = o.sets > SESSION_SETS_MAX;
-        return `<tr><td>${esc(m)}</td><td class="${many ? "b-above" : ""}" title="${many ? "more than " + SESSION_SETS_MAX + " sets in one session" : ""}">${fmt(o.sets)}</td><td class="b-${b}" title="${BAND_LABEL[b]} (${rangeTxt(rangeOf(m))})">${fmt(o.er)}<small class="tg"> /${rangeTxt(rangeOf(m))}</small></td></tr>`;
+        return `<tr><td>${esc(m)}</td><td class="${many ? "b-above" : ""}" title="${many ? "more than " + SESSION_SETS_MAX + " sets in one session" : ""}">${fmt(o.sets)}</td>${so ? "" : `<td class="b-${b}" title="${BAND_LABEL[b]} (${rangeTxt(rangeOf(m))})">${fmt(o.er)}<small class="tg"> /${rangeTxt(rangeOf(m))}</small></td>`}</tr>`;
       }).join("")}
-      </tbody></table><div class="emus" style="text-align:right">${sets} working set${sets === 1 ? "" : "s"}</div>` : ""}
+      </tbody></table><div class="emus" style="text-align:right">${sets} ${so ? "" : "working "}set${sets === 1 ? "" : "s"}</div>` : ""}
   </div>`;
 }
 
@@ -509,17 +582,18 @@ function renderEx(ex, w, d, i){
   const helpers = credits(ex).slice(1).map(([m]) => m);
   const at = `data-w="${w}" data-d="${d}" data-i="${i}"`;
   const open = expanded.has(ex.id);
+  const so = setsOnly();
   const summary = ex.sets.length
-    ? `${ex.sets.length} set${ex.sets.length === 1 ? "" : "s"} · RIR ${ex.sets.every(r => r === ex.sets[0]) ? rirLabel(ex.sets[0]) : ex.sets.map(rirLabel).join(" ")}`
+    ? `${ex.sets.length} set${ex.sets.length === 1 ? "" : "s"}${so ? "" : ` · RIR ${ex.sets.every(r => r === ex.sets[0]) ? rirLabel(ex.sets[0]) : ex.sets.map(rirLabel).join(" ")}`}`
     : "no sets";
   return `<div class="ex${open ? " exopen" : ""}" data-exid="${ex.id}">
     <div class="etop">
       <button class="ehead" data-act="exp" data-id="${ex.id}" aria-expanded="${open}">
         <div class="ename"><svg class="car" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>${esc(ex.name)}</div>
-        ${open ? "" 
+        ${open || so ? ""
                : `<div class="emus">${summary}</div>`}
       </button>
-      <span class="eer"><b>${er}</b> ER</span>
+      <span class="eer">${so ? `<b>${ex.sets.length}</b> set${ex.sets.length === 1 ? "" : "s"}` : `<b>${er}</b> ER`}</span>
       <button class="eedit" data-act="toggle" ${at} aria-label="Edit ${esc(ex.name)}: muscles, order, remove" title="Muscles, order, remove">✎</button>
     </div>
     ${open ? `<div class="emus mus">
@@ -527,7 +601,11 @@ function renderEx(ex, w, d, i){
       ${helpers.map(h => `<button class="mbtn half" data-act="mpick" ${at} data-m="${esc(h)}" title="Change or remove this ½ muscle">½ ${esc(h)}</button>`).join("")}
       <button class="mbtn add" data-act="mpick" ${at} data-m="" title="Add a ½ muscle">+ ½</button>
     </div>
-    <div class="srows" role="group" aria-label="Sets of ${esc(ex.name)}">
+    ${so ? `<div class="stepper" role="group" aria-label="Sets of ${esc(ex.name)}">
+      <button class="stb" data-act="rmset" ${at} data-s="${ex.sets.length - 1}" aria-label="One set fewer">−</button>
+      <span><b>${ex.sets.length}</b> set${ex.sets.length === 1 ? "" : "s"}</span>
+      <button class="stb" data-act="addset" ${at} aria-label="One more set">+</button>
+    </div>` : `<div class="srows" role="group" aria-label="Sets of ${esc(ex.name)}">
       <div class="shint"><span>Set</span><span>RIR</span></div>
       ${ex.sets.map((r, s) => `<div class="srow">
         <span class="sn">${s + 1}</span>
@@ -535,7 +613,7 @@ function renderEx(ex, w, d, i){
         <button class="sx" data-act="rmset" ${at} data-s="${s}" aria-label="Remove set ${s + 1}">×</button>
       </div>`).join("")}
     </div>
-    <button class="addset" data-act="addset" ${at}>+ Add set</button>` : ""}
+    <button class="addset" data-act="addset" ${at}>+ Add set</button>`}` : ""}
   </div>`;
 }
 
@@ -546,16 +624,17 @@ function renderWeekSummary(week){
   const freq = m => week.filter(d => byMuscle(d.ex).some(([mm, o]) => mm === m && o.sets >= 1)).length;
   const missing = muscles().filter(m => m !== "Other" && m !== "Core" && !rows.some(([mm]) => mm === m));
   const w = S.weeks.indexOf(week), k = String(w);
-  if (!shown.has(k)) return `<button class="wtoggle" data-act="show" data-k="${k}" aria-expanded="false">▸ Week ${w + 1} details: ER, sets and days per muscle</button>`;
+  const so = setsOnly();
+  if (!shown.has(k)) return `<button class="wtoggle" data-act="show" data-k="${k}" aria-expanded="false">▸ Week ${w + 1} details: ${so ? "sets" : "ER, sets"} and days per muscle</button>`;
   return `<div class="wsum">
-    <button class="wtoggle in" data-act="show" data-k="${k}" aria-expanded="true">▾ ER per muscle this week</button>
+    <button class="wtoggle in" data-act="show" data-k="${k}" aria-expanded="true">▾ ${so ? "Sets" : "ER"} per muscle this week</button>
     <div class="wgrid">${rows.map(([m, o]) => {
       const b = weekStatus(m, o, w), u = "display:inline;font:600 12px var(--body);color:var(--ink-dim)";
-      return `<div class="mcard b-${b}"><span>${esc(m)}</span><b>${fmt(o.er)} <small style="${u}">/ ${rangeTxt(weekRange(w, m))} ER</small></b>
-            <small>${BAND_LABEL[b]} · ${fmt(o.sets)} sets · ${freq(m)}×/wk</small></div>`;
+      return `<div class="mcard b-${b}"><span>${esc(m)}</span><b>${fmt(val(o))} <small style="${u}">/ ${rangeTxt(weekRange(w, m))} ${unit()}</small></b>
+            <small>${BAND_LABEL[b]}${so ? "" : ` · ${fmt(o.sets)} sets`} · ${freq(m)}×/wk</small></div>`;
     }).join("")}</div>
     ${missing.length ? `<p class="legend">Not trained: ${missing.join(", ")}.</p>` : ""}
-    <p class="legend">Week range = each muscle's per-day ER range (20–40 unless you changed it) × the days it is trained. Green in range, amber under or over, red under half the low end. ½-credit sets included, so muscles don't add up to the week's total.</p>
+    <p class="legend">${so ? `Week range = ${WEEK_LOW}–${WEEK_HIGH} sets per muscle.` : "Week range = each muscle's per-day ER range (20–40 unless you changed it) × the days it is trained."} Green in range, amber under or over, red under half the low end. ½-credit sets included, so muscles don't add up to the week's total.</p>
   </div>`;
 }
 
@@ -585,7 +664,7 @@ function renderBar(){
   const wk = S.weeks.map(week => new Map(byMuscle(week.flatMap(d => d.ex))));
   const tot = S.weeks.map(week => {
     const ex = week.flatMap(d => d.ex);
-    return { sets: ex.reduce((n, e) => n + working(e.sets), 0), er: ex.reduce((n, e) => n + e.sets.reduce((a, r) => a + erOf(r), 0), 0) };
+    return { sets: ex.reduce((n, e) => n + countSets(e.sets), 0), er: ex.reduce((n, e) => n + e.sets.reduce((a, r) => a + erOf(r), 0), 0) };
   });
   // A week with nothing planned yet stays off the bar (week 1 always shows).
   const weeks = [0, 1].filter(w => w === 0 || S.weeks[w].some(d => d.ex.length));
@@ -594,26 +673,27 @@ function renderBar(){
   const untrained = muscles().filter(m => m !== "Other" && m !== "Core" && !trained.includes(m));
   const folded = !!S.barFolded;
   const num = (o, key) => fmt(o ? o[key] : 0);
+  const so = setsOnly();
 
   const rows = trained.map(m => {
     const v = weeks.map(w => wk[w].get(m)), rg = weeks.map(w => weekRange(w, m));
-    const hiMax = Math.max(...rg.map(r => r[1])), top = Math.max(hiMax * 1.25, ...v.map(o => o ? o.er : 0));
+    const hiMax = Math.max(...rg.map(r => r[1])), top = Math.max(hiMax * 1.25, ...v.map(val));
     const p = n => Math.min(100, n / top * 100);
     const [zlo, zhi] = rg[0];
-    const bars = v.map((o, k) => `<span class="fl b-${weekStatus(m, o, weeks[k])}${two ? " half" : ""}${two && k ? " w2" : ""}" style="width:${p(o ? o.er : 0)}%"></span>`).join("");
-    const main = v.map((o, k) => `<b class="b-${weekStatus(m, o, weeks[k])}">${num(o, "er")}</b>`).join(`<i>·</i>`);
-    const tip = weeks.map((w, k) => `week ${w + 1}: ${num(v[k], "er")} ER of ${rangeTxt(rg[k])} (${BAND_LABEL[weekStatus(m, v[k], w)] || "nothing"}), ${num(v[k], "sets")} sets, ${daysHit(S.weeks[w], m)} day(s)`).join(" / ");
+    const bars = v.map((o, k) => `<span class="fl b-${weekStatus(m, o, weeks[k])}${two ? " half" : ""}${two && k ? " w2" : ""}" style="width:${p(val(o))}%"></span>`).join("");
+    const main = v.map((o, k) => `<b class="b-${weekStatus(m, o, weeks[k])}">${fmt(val(o))}</b>`).join(`<i>·</i>`);
+    const tip = weeks.map((w, k) => `week ${w + 1}: ${fmt(val(v[k]))} ${unit()} of ${rangeTxt(rg[k])} (${BAND_LABEL[weekStatus(m, v[k], w)] || "nothing"})${so ? "" : `, ${num(v[k], "sets")} sets`}, ${daysHit(S.weeks[w], m)} day(s)`).join(" / ");
     return `<div class="brow" title="${esc(m)}: ${tip}"><span class="nm">${esc(m)}</span>
       <span class="trk"><span class="zn" style="left:${p(zlo)}%;width:${p(zhi) - p(zlo)}%"></span>${bars}</span>
-      <span class="n">${main}<small>/${rangeTxt(rg[0])}</small></span><span class="er">${v.map(o => num(o, "sets")).join(" · ")} sets</span></div>`;
+      <span class="n">${main}<small>/${rangeTxt(rg[0])}</small></span><span class="er">${so ? weeks.map(w => daysHit(S.weeks[w], m)).join(" · ") + " days" : v.map(o => num(o, "sets")).join(" · ") + " sets"}</span></div>`;
   }).join("");
 
   $("bar").innerHTML = `<div class="btop">
       <button class="bfold" data-act="barfold" aria-expanded="${!folded}"><svg class="car" viewBox="0 0 24 24" aria-hidden="true" style="${folded ? "" : "transform:rotate(90deg)"}"><path d="M9 6l6 6-6 6"/></svg>
-        ${weeks.map(w => `<span class="bt1">${two ? "W" : "Week "}${w + 1}</span> <small>${tot[w].sets} sets · ${tot[w].er} ER</small>`).join(`<span class="bsep"></span>`)}
+        ${weeks.map(w => `<span class="bt1">${two ? "W" : "Week "}${w + 1}</span> <small>${tot[w].sets} sets${so ? "" : ` · ${tot[w].er} ER`}</small>`).join(`<span class="bsep"></span>`)}
       </button>
-      <button class="btn tbtn" data-act="targets">ER ranges${Object.keys(S.ranges).length ? ` · ${Object.keys(S.ranges).length} custom` : ""}</button>
-      ${!folded && trained.length ? `<span class="bkey">${two ? `<span class="bk2">W1·W2 · bars: W1 top, W2 bottom ·</span>` : ""} <span class="zkey"></span> week ER range (per-day range × days trained)</span>` : ""}
+      ${so ? "" : `<button class="btn tbtn" data-act="targets">ER ranges${Object.keys(S.ranges).length ? ` · ${Object.keys(S.ranges).length} custom` : ""}</button>`}
+      ${!folded && trained.length ? `<span class="bkey">${two ? `<span class="bk2">W1·W2 · bars: W1 top, W2 bottom ·</span>` : ""} <span class="zkey"></span> ${so ? `${WEEK_LOW}–${WEEK_HIGH} sets a week` : "week ER range (per-day range × days trained)"}</span>` : ""}
     </div>
     ${folded ? "" : trained.length ? `<div class="brows${two ? " two" : ""}">
         ${rows}</div>` : `<div class="bnone">Add exercises to a day and each muscle gets a bar here.</div>`}
@@ -628,7 +708,7 @@ function openMusclePick(w, d, i, m, main){
   const opts = muscles().filter(x => main ? true : x !== ex.muscle && x !== "Other" && (x === m || !also.includes(x)));
   $("dlg").innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-label="${title}">
     <div class="shead"><h3>${title}<button class="x" data-act="close" aria-label="Close">×</button></h3>
-      <div class="emus">${esc(ex.name)} · ${main ? "every set counts in full here" : "every set counts half a set and half its ER here"}</div></div>
+      <div class="emus">${esc(ex.name)} · ${main ? "every set counts in full here" : setsOnly() ? "every set counts half a set here" : "every set counts half a set and half its ER here"}</div></div>
     <div class="sbody"><div class="form"><div class="chips">
       ${opts.map(x => `<button class="chip${x === m ? " on" : ""}" data-act="msel" data-at="${w},${d},${i}" data-from="${esc(m)}" data-to="${esc(x)}" data-main="${main ? 1 : ""}">${esc(x)}</button>`).join("")}
     </div>
@@ -686,15 +766,15 @@ function renderChart(){
   if (!present.length) { el.innerHTML = ""; return; }
   const C = S.chart;
   if (!C.sel) {
-    const tot = m => days.reduce((a, x) => a + (x.map.get(m)?.er || 0), 0);
+    const tot = m => days.reduce((a, x) => a + val(x.map.get(m)), 0);
     C.sel = [...present].sort((a, b) => tot(b) - tot(a)).slice(0, 3);
   }
   C.sel = C.sel.filter(m => present.includes(m));
   if (!C.sel.length) C.sel = present.slice(0, 1);
   for (const m of Object.keys(C.colors)) if (!C.sel.includes(m)) delete C.colors[m];
-  const week = C.mode === "week";
+  const week = C.mode === "week", so = setsOnly();
 
-  el.innerHTML = `<div class="whead"><h2>Effective reps</h2>
+  el.innerHTML = `<div class="whead"><h2>${so ? "Sets" : "Effective reps"}</h2>
       <span>${week ? "each muscle's week against its range" : "what each training day gives each muscle"}</span></div>
     <div class="wsum">
       <div class="crow">
@@ -707,23 +787,23 @@ function renderChart(){
           return `<button class="chip cchip${on ? " on" : ""}" data-act="cmus" data-m="${esc(m)}" aria-pressed="${on}" ${full ? `disabled title="Up to ${MAX_LINES} muscles"` : ""}>${on ? `<i style="background:${colorOf(m)}"></i>` : ""}${esc(m)}</button>`;
         }).join("")}</div>`}
       </div>
-      ${week ? weekBars(weeks, present) : `<div class="cwrap" id="cwrap"><svg id="csvg" role="img" aria-label="Effective reps per training day for ${C.sel.join(", ")}"></svg><div class="tip" id="ctip"></div></div>`}
+      ${week ? weekBars(weeks, present) : `<div class="cwrap" id="cwrap"><svg id="csvg" role="img" aria-label="${so ? "Sets" : "Effective reps"} per training day for ${C.sel.join(", ")}"></svg><div class="tip" id="ctip"></div></div>`}
       <p class="legend">${week
-        ? "Bar = the week's effective reps. Shaded zone = that week's range: the muscle's per-day ER range × the days it is trained."
-        : `One bar per chosen muscle on each day that trains it; other days are left out. ${C.sel.every(m => !isCustom(m)) ? `Shaded band: ${rangeTxt(DEFAULT_RANGE)} effective reps, the per-day range.` : "Black ticks on a bar = that muscle's per-day range."} Pick up to ${MAX_LINES} muscles.`}</p>
+        ? so ? `Bar = the week's sets. Shaded zone = ${WEEK_LOW}–${WEEK_HIGH} sets.` : "Bar = the week's effective reps. Shaded zone = that week's range: the muscle's per-day ER range × the days it is trained."
+        : `One bar per chosen muscle on each day that trains it; other days are left out. ${so ? "" : C.sel.every(m => !isCustom(m)) ? `Shaded band: ${rangeTxt(DEFAULT_RANGE)} effective reps, the per-day range.` : "Black ticks on a bar = that muscle's per-day range."} Pick up to ${MAX_LINES} muscles.`}</p>
     </div>`;
   // only days that train at least one of the chosen muscles
-  if (!week) drawDays(days.filter(x => C.sel.some(m => x.map.get(m)?.er > 0)), C.sel, weeks.length === 2);
+  if (!week) drawDays(days.filter(x => C.sel.some(m => val(x.map.get(m)) > 0)), C.sel, weeks.length === 2);
 }
 
 /** Per week: one horizontal bar per trained muscle, week 2 under week 1 when it exists. */
 function weekBars(weeks, present){
   const wk = weeks.map(w => new Map(byMuscle(S.weeks[w].flatMap(d => d.ex))));
-  const top = Math.max(10, ...present.flatMap(m => [...wk.map(x => x.get(m)?.er || 0), ...weeks.map(w => weekRange(w, m)[1] * 1.15)]));
+  const top = Math.max(10, ...present.flatMap(m => [...wk.map(x => val(x.get(m))), ...weeks.map(w => weekRange(w, m)[1] * 1.15)]));
   const p = n => Math.min(100, n / top * 100);
   return `<div class="wbars">${present.map(m => {
     return `<div class="wbr"><span class="nm">${esc(m)}</span><div class="wbtracks">${weeks.map((w, k) => {
-      const o = wk[k].get(m), er = o ? o.er : 0, st = weekStatus(m, o, w), [lo, hi] = weekRange(w, m);
+      const o = wk[k].get(m), er = val(o), st = weekStatus(m, o, w), [lo, hi] = weekRange(w, m);
       return `<div class="wbt"><span class="wl">${weeks.length > 1 ? "W" + (w + 1) : ""}</span>
         <span class="wtr"><span class="wzn" style="left:${p(lo)}%;width:${p(hi) - p(lo)}%"></span><span class="wfl" style="width:${p(er)}%;background:${STATUS_FILL[st]}"></span></span>
         <span class="wv"><b>${fmt(er)}</b><small> / ${rangeTxt([lo, hi])}</small> <em class="b-${st}">${BAND_LABEL[st] || "none"}</em></span></div>`;
@@ -738,9 +818,11 @@ function drawDays(days, sel, two){
   const W = Math.max(300, wrap.clientWidth), H = W < 560 ? 240 : 290;
   const padL = 34, padR = 8, padT = 22, padB = two ? 42 : 30;
   const iw = W - padL - padR, ih = H - padT - padB;
-  const anyTarget = sel.some(m => isCustom(m));
-  const maxV = Math.max(anyTarget ? 10 : SESSION_HIGH + 5, ...days.flatMap(x => sel.map(m => Math.max(x.map.get(m)?.er || 0, rangeOf(m)[1] * 1.1))));
-  const step = maxV > 120 ? 40 : maxV > 60 ? 20 : 10;
+  const so = setsOnly();
+  const anyTarget = !so && sel.some(m => isCustom(m));
+  const maxV = so ? Math.max(6, ...days.flatMap(x => sel.map(m => val(x.map.get(m)) * 1.1)))
+    : Math.max(anyTarget ? 10 : SESSION_HIGH + 5, ...days.flatMap(x => sel.map(m => Math.max(x.map.get(m)?.er || 0, rangeOf(m)[1] * 1.1))));
+  const step = so ? (maxV > 20 ? 5 : 2) : maxV > 120 ? 40 : maxV > 60 ? 20 : 10;
   const top = Math.ceil(maxV / step) * step;
   const y = v => padT + ih - (ih * v) / top;
   const gw = iw / days.length, inner = Math.min(gw * 0.78, sel.length * 34), bw = inner / sel.length;
@@ -748,10 +830,10 @@ function drawDays(days, sel, two){
   let g = "";
   for (let v = 0; v <= top; v += step)
     g += `<line x1="${padL}" x2="${padL + iw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${padL - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--ink-faint)">${v}</text>`;
-  if (!anyTarget) g += `<rect x="${padL}" width="${iw}" y="${y(SESSION_HIGH)}" height="${y(SESSION_LOW) - y(SESSION_HIGH)}" fill="rgba(21,128,61,.08)"/>`;
+  if (!so && !anyTarget) g += `<rect x="${padL}" width="${iw}" y="${y(SESSION_HIGH)}" height="${y(SESSION_LOW) - y(SESSION_HIGH)}" fill="rgba(21,128,61,.08)"/>`;
   days.forEach((x, i) => {
     sel.forEach((m, k) => {
-      const er = x.map.get(m)?.er || 0, bx = gx(i) + k * bw;
+      const er = val(x.map.get(m)), bx = gx(i) + k * bw;
       if (er > 0) {
         const h = Math.max(2, y(0) - y(er));
         g += `<path d="M${bx + 1},${y(0)} v${-(h - 3)} q0,-3 3,-3 h${bw - 8} q3,0 3,3 v${h - 3} z" fill="${colorOf(m)}"/>`;
@@ -773,8 +855,8 @@ function drawDays(days, sel, two){
   const show = (i, px) => {
     const x = days[i];
     tip.innerHTML = `<b>${two ? `Week ${x.w + 1} · ` : ""}${WD[x.d]}${S.weeks[x.w][x.d].label ? " · " + esc(S.weeks[x.w][x.d].label) : ""}</b><br>` + sel.map(m => {
-      const er = x.map.get(m)?.er || 0;
-      return `<span class="tdot" style="background:${colorOf(m)}"></span>${esc(m)} <b>${fmt(er)}</b> ER <span style="opacity:.7">(${rangeTxt(rangeOf(m))})</span>`;
+      const er = val(x.map.get(m));
+      return `<span class="tdot" style="background:${colorOf(m)}"></span>${esc(m)} <b>${fmt(er)}</b> ${unit()}${so ? "" : ` <span style="opacity:.7">(${rangeTxt(rangeOf(m))})</span>`}`;
     }).join("<br>");
     tip.style.opacity = 1;
     tip.style.left = Math.min(Math.max(0, px + 8), W - tip.offsetWidth) + "px";
@@ -831,7 +913,7 @@ function renderPicker(){
     </div>
     <div class="sfoot">
       <button class="btn" data-act="close">Cancel</button>
-      <button class="btn pri" data-act="addchosen" ${p.chosen.length ? "" : "disabled"}>Add ${p.chosen.length || ""} · ${DEFAULT_SETS} set @ RIR ${DEFAULT_RIR}</button>
+      <button class="btn pri" data-act="addchosen" ${p.chosen.length ? "" : "disabled"}>Add ${p.chosen.length || ""} · ${DEFAULT_SETS} set${setsOnly() ? "" : ` @ RIR ${DEFAULT_RIR}`}</button>
     </div>
   </div></div>`;
   const inp = $("pq");
@@ -948,10 +1030,7 @@ function planText(){
     week.forEach((day, d) => {
       if (!day.ex.length) return;
       out.push(`${WD[d]}${day.label ? " — " + day.label : ""}`);
-      for (const ex of day.ex) {
-        const same = ex.sets.every(r => r === ex.sets[0]);
-        out.push(`  ${ex.name}: ${ex.sets.length} set${ex.sets.length === 1 ? "" : "s"} @ RIR ${same ? rirLabel(ex.sets[0]) : ex.sets.map(rirLabel).join("/")}`);
-      }
+      for (const ex of day.ex) out.push(`  ${ex.name}: ${setsText(ex)}`);
     });
     const rows = byMuscle(week.flatMap(d => d.ex));
     if (rows.length) out.push("  Week sets: " + rows.map(([m, o]) => `${m} ${fmt(o.sets)}`).join(", "));
@@ -959,6 +1038,48 @@ function planText(){
   });
   return out.join("\n").trim();
 }
+/** "3 sets @ RIR 2", "3 sets @ RIR 2/1/0", or just "3 sets" with effective reps off. */
+function setsText(ex){
+  const n = `${ex.sets.length} set${ex.sets.length === 1 ? "" : "s"}`;
+  if (setsOnly() || !ex.sets.length) return n;
+  const same = ex.sets.every(r => r === ex.sets[0]);
+  return `${n} @ RIR ${same ? rirLabel(ex.sets[0]) : ex.sets.map(rirLabel).join("/")}`;
+}
+
+/* ---------- print / save as PDF: a clean sheet built just for paper ---------- */
+function renderPrint(){
+  const so = setsOnly();
+  const date = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+  const weeks = shownWeeks().filter(w => S.weeks[w].some(d => d.ex.length));
+  const body = weeks.map(w => {
+    const week = S.weeks[w], all = week.flatMap(d => d.ex);
+    const sets = all.reduce((n, e) => n + countSets(e.sets), 0);
+    const er = all.reduce((n, e) => n + e.sets.reduce((a, r) => a + erOf(r), 0), 0);
+    const train = week.map((day, d) => ({ day, d })).filter(x => x.day.ex.length);
+    const rest = week.map((day, d) => day.ex.length ? null : WD[d]).filter(Boolean);
+    const days = train.map(({ day, d }) => {
+      const ds = day.ex.reduce((n, e) => n + countSets(e.sets), 0);
+      return `<div class="pday"><h3>${WD[d]}${day.label ? ` <span>${esc(day.label)}</span>` : ""}<small>${ds} set${ds === 1 ? "" : "s"}</small></h3>
+        <table><tbody>${day.ex.map(ex => {
+          const help = credits(ex).slice(1).map(([m]) => m);
+          return `<tr><td><b>${esc(ex.name)}</b><br><small>${esc(ex.muscle)}${help.length ? " · ½ " + help.map(esc).join(", ") : ""}</small></td>
+            <td class="r">${esc(setsText(ex))}</td>${so ? "" : `<td class="r">${ex.sets.reduce((a, r) => a + erOf(r), 0)} ER</td>`}</tr>`;
+        }).join("")}</tbody></table>
+        <p class="pm">${byMuscle(day.ex).map(([m, o]) => `${esc(m)} ${fmt(val(o))}`).join(" · ")} ${unit()}</p></div>`;
+    }).join("");
+    const rows = byMuscle(all).map(([m, o]) => {
+      const b = weekStatus(m, o, w);
+      return `<tr><td>${esc(m)}</td><td class="r">${fmt(o.sets)}</td>${so ? "" : `<td class="r">${fmt(o.er)}</td>`}<td class="r">${rangeTxt(weekRange(w, m))}</td><td class="r">${daysHit(week, m)}×</td><td class="r b-${b}">${BAND_LABEL[b]}</td></tr>`;
+    }).join("");
+    return `<section class="pweek"><h2>Week ${w + 1}<small>${train.length} training day${train.length === 1 ? "" : "s"} · ${sets} sets${so ? "" : ` · ${er} ER`}${rest.length ? ` · rest ${rest.join(", ")}` : ""}</small></h2>
+      <div class="pdays">${days}</div>
+      <table class="psum"><thead><tr><th>Muscle</th><th class="r">Sets</th>${so ? "" : `<th class="r">ER</th>`}<th class="r">${so ? "Sets range" : "ER range"}</th><th class="r">Days</th><th class="r">Status</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+  }).join("");
+  $("print").innerHTML = `<header class="phead"><h1>Program Planner</h1><span>${so ? "Sets per muscle" : "Sets · RIR · effective reps"} · ${date}</span></header>
+    ${body || "<p>Nothing planned yet.</p>"}
+    <p class="prule">${$("rule").innerHTML}</p>`;
+}
+window.addEventListener("beforeprint", renderPrint);
 
 function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 1800); }
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -1127,6 +1248,12 @@ document.addEventListener("click", e => {
       navigator.clipboard?.writeText(t).then(() => toast("Plan copied"), () => prompt("Copy the plan:", t));
       return;
     }
+    case "ermode":
+      S.setsOnly = !S.setsOnly; render();
+      toast(S.setsOnly ? "Effective reps off: counting sets only" : "Effective reps on"); return;
+    case "print":
+      if (!S.weeks.some(wk => wk.some(d => d.ex.length))) { toast("Nothing planned yet"); return; }
+      renderPrint(); window.print(); return;
     case "reset":
       if (!confirm("Clear the whole page, both weeks? Your own exercises and muscle groups stay.")) return;
       S.weeks = [emptyWeek(), emptyWeek()]; open = null; render(); return;

@@ -45,6 +45,8 @@ Because of the half credit, the per-muscle numbers add up to more than the sessi
 
 ## Features
 
+- **Effective reps switch.** Turn **Effective reps** off in the header to plan in sets only: no RIR buttons, each exercise gets a − / + set counter, and every set counts. Muscles are then scored on **10–16 sets a week**, and more than 10 sets for one muscle in a day is flagged. Your RIRs are kept, so switching back restores them.
+- **Print / PDF.** Prints a clean sheet with one page per week: each training day's exercises and sets, plus a per-muscle table. Choose **Save as PDF** in the print dialog. Cmd+P gives the same sheet.
 - **Two weeks.** Week 1 and Week 2, Monday to Sunday, with no dates and no calendar. Week 2 stays out of the summaries until something is planned in it.
 - **Exercises.** Choose from 45 built-in exercises (the Effective Log library), with search, a muscle filter and multi-select. You can make your own exercises with their own "Also works ½" muscles.
 - **Muscle groups.** You can add your own groups, such as Forearms or Neck.
